@@ -1,0 +1,60 @@
+name: SiloUI CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: siloui-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: SwiftPM, FSD and iOS
+    runs-on: macos-26
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Check FSD boundaries
+        working-directory: Demo
+        run: |
+          archive="$RUNNER_TEMP/fsd-ios.tar.gz"
+          curl -fsSL --retry 3 -o "$archive" \
+            https://github.com/SoundBlaster/FSD/releases/download/v0.4.0/fsd-ios-0.4.0.tar.gz
+          echo "c1cccb45bbf2cad5d336a639a4c63996aa79b2d33b67f3a7a5eb3b124b692823  $archive" | shasum -a 256 -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          swift "$RUNNER_TEMP/fsd-ios-0.4.0/libexec/fsd-ios/tools/fsd-ios.swift" lint --config .fsd-ios.yml
+
+      - name: Test the seven macOS-compatible packages
+        run: |
+          for package in Packages/{SiloCore,SiloCanvas,SiloComponents,SiloPhosphor} \
+              Demo/LocalPackages/{CitizenRecordFeature,MessagePreviewFeature,JudicialFeature}; do
+            echo "::group::$package"
+            swift test --package-path "$package"
+            echo "::endgroup::"
+          done
+
+      - name: Test SiloDemo and SiloZeroKit on iOS
+        working-directory: Demo
+        run: |
+          xcodebuild test -quiet -project SiloDemo.xcodeproj -scheme SiloDemo \
+            -configuration Debug -destination 'platform=iOS Simulator,name=iPhone Air,OS=latest' \
+            -onlyUsePackageVersionsFromResolvedFile -disableAutomaticPackageResolution \
+            -parallel-testing-enabled NO -only-testing:SiloDemoTests
