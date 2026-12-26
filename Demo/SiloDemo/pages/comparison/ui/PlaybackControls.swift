@@ -19,7 +19,7 @@ struct PlaybackControls: View {
                         .foregroundStyle(LabStyle.accent)
                         .accessibilityIdentifier("timestamp")
                     Spacer()
-                    Toggle("Instant", isOn: Binding(get: { model.instant }, set: model.setInstant))
+                    Toggle("Instant", isOn: Binding(get: { model.instant }, set: { model.setInstant($0) }))
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(.secondary)
                         .fixedSize()
@@ -27,7 +27,7 @@ struct PlaybackControls: View {
                         .accessibilityIdentifier("instant")
                 }
                 .font(.subheadline.weight(.semibold))
-                Slider(value: Binding(get: { model.preview.progress }, set: model.seek))
+                Slider(value: Binding(get: { model.preview.progress }, set: { model.seek(to: $0) }))
                     .accessibilityLabel("Transition")
                     .accessibilityIdentifier("timeline")
                 HStack(spacing: 0) {
