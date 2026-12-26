@@ -10,7 +10,7 @@
 
 Выберите запись или найдите `Ellis`. Фильтр по уровням и сортировка раскрываются под полем поиска. Список можно прокручивать пальцем и перелистывать кнопками. Тестовый код **142061** открывает досье. Это имитация интерфейса на локальных вымышленных данных. При закрытии карточки запрос и положение списка сохраняются.
 
-[Каталог](Previews/JudicialDirectory.png) · [Клавиатура](Previews/JudicialKeypad.png) · [Досье](Previews/JudicialDetail.png)
+Снимки 0.2 с симулятора iPhone Air · [Каталог](Previews/JudicialDirectory.png) · [После поворота](Previews/JudicialWide.png) · [Клавиатура](Previews/JudicialKeypad.png) · [Досье](Previews/JudicialDetail.png)
 
 ### Pilot · Canvas и ZeroKit
 
@@ -51,7 +51,7 @@
 | [SiloCanvas](Packages/SiloCanvas) | Отрисовка сцены через SwiftUI Canvas с регулируемым свечением |
 | [SiloZeroKit](Packages/SiloZeroKit) | Metal-поверхность, компоновка глифов, текстуры и ореол |
 | [SiloPhosphor](Packages/SiloPhosphor) | Выборочное послесвечение, возбуждение и проход луча |
-| [SiloComponents](Packages/SiloComponents) | Панели, текст, кнопки, поля, прогресс и прокручиваемые области |
+| [SiloComponents](Packages/SiloComponents) | Стеки, выравнивание, отступы, панели, текст, кнопки, поля, прогресс и прокрутка |
 | [JudicialFeature](Demo/LocalPackages/JudicialFeature) | Каталог, поиск, сортировка и переходы между экранами |
 | [CitizenRecordFeature](Demo/LocalPackages/CitizenRecordFeature) | Карточка, журнал и общая позиция прокрутки |
 | [MessagePreviewFeature](Demo/LocalPackages/MessagePreviewFeature) | Содержимое уведомления, фазы и управление воспроизведением |
@@ -60,27 +60,35 @@
 
 ## Компоновка
 
+В 0.2 горизонтальные и вертикальные стеки распределяют место между компонентами. В примере подпись занимает 72 pt, индикатор растягивается на оставшуюся ширину, а высота обеих строк остаётся постоянной.
+
 ```swift
 import SiloComponents
-import SiloCore
 import SiloZeroKit
 import SwiftUI
 
 struct StatusPanel: View {
     var body: some View {
-        let layout = SiloLayout(size: CGSize(width: 300, height: 64)) {
-            SiloPanel(CGRect(x: 2, y: 2, width: 296, height: 60)) {
-                SiloText("LIFT 04", in: CGRect(x: 12, y: 4, width: 120, height: 28))
-                SiloProgressBar(0.75, in: CGRect(x: 12, y: 38, width: 260, height: 6))
+        GeometryReader { proxy in
+            let layout = SiloLayout(size: proxy.size) {
+                SiloPanel {
+                    SiloVStack(spacing: 6) {
+                        SiloText("LIFT 04", ink: .phosphor)
+                        SiloHStack(spacing: 8) {
+                            SiloText("POWER").frame(width: 72)
+                            SiloProgressBar(0.75)
+                        }
+                    }.padding(10)
+                }
             }
+            SiloMetalSurface(scene: layout.scene)
         }
-        SiloMetalSurface(scene: layout.scene)
-            .aspectRatio(300.0 / 64.0, contentMode: .fit)
+        .frame(height: 64)
     }
 }
 ```
 
-Для обработки ввода используйте `layout.targets`. В [JudicialPage](Demo/SiloDemo/pages/judicial/ui/JudicialPage.swift) одна геометрия управляет отображением, кнопками, полем ввода и жестами.
+Для обработки ввода используйте `layout.targets`. В [JudicialPage](Demo/SiloDemo/pages/judicial/ui/JudicialPage.swift) одна геометрия управляет отображением, кнопками, полем ввода и жестами. В [руководстве SiloComponents](Packages/SiloComponents/README.md) разобраны размеры, совместимость с `CGRect` и прокрутка.
 
 ## Проверка
 

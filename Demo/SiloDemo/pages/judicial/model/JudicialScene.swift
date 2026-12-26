@@ -5,143 +5,211 @@ import SiloComponents
 import SiloCore
 
 struct JudicialScene {
-    static let size = CGSize(width: 360, height: 604)
     static let rowHeight: CGFloat = 43
     let directory: Directory
     let log: RecordScroll
     let editing: Bool
     let portrait: SceneImage?
+    let width: CGFloat
 
     var layout: SiloLayout {
-        SiloLayout(size: Self.size) {
-            SiloShape(.fill(CGRect(origin: .zero, size: Self.size)), ink: .background)
-            header
-            switch directory.page {
-            case .results: results
-            case let .keypad(person): keypad(person)
-            case let .detail(person): detail(person)
-            }
-            SiloShape(.fill(box(4, 598, 352, 3)), intensity: 0.77)
+        SiloLayout(size: CGSize(width: width, height: 604)) {
+            SiloShape(ink: .background) { .fill($0) }
+            SiloVStack {
+                header.padding(horizontal: 4)
+                switch directory.page {
+                case .results: results
+                case let .keypad(person): keypad(person)
+                case let .detail(person): detail(person)
+                }
+                SiloShape(intensity: 0.77) { .fill($0) }.frame(height: 3).padding(horizontal: 4)
+            }.padding(vertical: 3)
         }
     }
 
     private var header: some SiloComponent {
-        SiloPanel(box(4, 3, 352, 58), border: nil) {
-            SiloShape(.fill(box(0, 0, 352, 3)), intensity: 0.92)
-            // A balanced scale with a stepped plinth.
-            SiloShape(.path([.init(x: 7, y: 20), .init(x: 37, y: 20)], width: 1.6))
-            SiloShape(.path([.init(x: 22, y: 15), .init(x: 22, y: 42)], width: 1.8))
-            SiloShape(.fill(box(14, 41, 16, 2)))
-            for x in [12.0, 32.0] {
-                SiloShape(.path([.init(x: x, y: 20), .init(x: x - 6, y: 32),
-                                 .init(x: x + 6, y: 32), .init(x: x, y: 20)], width: 1))
-                SiloShape(.fill(box(x - 4, 33, 8, 2)))
+        SiloVStack {
+            SiloShape(intensity: 0.92) { .fill($0) }.frame(height: 3)
+            SiloHStack {
+                scales.frame(width: 48, height: 51)
+                SiloText("JUDICIAL", size: 26, ink: .phosphor)
+                SiloVStack {
+                    SiloText("CITIZEN REGISTRY", size: 13, alignment: .trailing)
+                    SiloText("ARCHIVE  /  04", size: 11, ink: .cyan, alignment: .trailing, font: .terminal)
+                }.padding(horizontal: 8)
             }
-            SiloText("JUDICIAL", in: box(48, 9, 124, 40), size: 26, ink: .phosphor)
-            SiloText("CITIZEN REGISTRY", in: box(175, 9, 169, 20), size: 13, alignment: .trailing)
-            SiloText("ARCHIVE  /  04", in: box(175, 28, 169, 18), size: 11, ink: .cyan,
-                     alignment: .trailing, font: .terminal)
-            SiloShape(.fill(box(0, 54, 352, 1)), intensity: 0.6)
+            SiloShape(intensity: 0.6) { .fill($0) }.frame(height: 1)
+        }.frame(height: 58)
+    }
+
+    private var scales: some SiloComponent {
+        SiloPanel(border: nil) {
+            SiloShape(.path([.init(x: 7, y: 17), .init(x: 37, y: 17)], width: 1.6))
+            SiloShape(.path([.init(x: 22, y: 12), .init(x: 22, y: 39)], width: 1.8))
+            SiloShape(.fill(CGRect(x: 14, y: 38, width: 16, height: 2)))
+            for x in [12.0, 32.0] {
+                SiloShape(.path([.init(x: x, y: 17), .init(x: x - 6, y: 29),
+                                 .init(x: x + 6, y: 29), .init(x: x, y: 17)], width: 1))
+                SiloShape(.fill(CGRect(x: x - 4, y: 30, width: 8, height: 2)))
+            }
         }
     }
 
     private var results: some SiloComponent {
-        let total = directory.matches.count
-        let open = directory.menu != nil
-        let height = CGFloat(directory.capacity) * Self.rowHeight
-        let start: CGFloat = open ? 373 : 201
-        let first = total == 0 ? 0 : directory.visible.lowerBound + 1
-        let last = directory.visible.upperBound
-        return SiloPanel(box(0, 0, 360, 604), border: nil) {
-            SiloTextField("Name, file no. or occupation", id: "query", value: directory.query,
-                          in: box(8, 69, 290, 43), focused: editing)
-            if directory.query.isEmpty && !editing {
-                SiloButton("", id: "find", in: box(304, 69, 48, 43), label: "Search", ink: .cyan)
-                SiloShape(.path((0...20).map { i in
-                    let t = .pi * Double(i) / 10
-                    return CGPoint(x: 325 + 7 * cos(t), y: 88 + 7 * sin(t))
-                }, width: 1.6), ink: .cyan, traceID: "search.lens")
-                SiloShape(.path([.init(x: 330, y: 93), .init(x: 337, y: 100)], width: 2),
-                          ink: .cyan, traceID: "search.handle")
-            } else {
-                SiloButton("×", id: "clear", in: box(304, 69, 48, 43), label: "Clear search", ink: .cyan, size: 24)
-            }
-            menuButton(directory.band.rawValue, id: "levels", x: 8, menu: .band)
-            menuButton("SORT  /  " + directory.order.rawValue, id: "order", x: 184, menu: .order)
-            if let menu = directory.menu { choices(menu) }
-            SiloShape(.fill(box(8, start - 27, 344, 26)), intensity: 0.81)
-            SiloText("FILE NO.", in: box(16, start - 27, 65, 26), size: 12, ink: .background)
-            SiloText("NAME  /  ASSIGNMENT", in: box(89, start - 27, 165, 26), size: 12, ink: .background)
-            SiloText("LEVEL", in: box(259, start - 27, 50, 26), size: 12, ink: .background, alignment: .trailing)
-            if total == 0 {
-                SiloText("NO MATCHING RECORDS", in: box(15, start + 30, 330, 30), size: 17, alignment: .center)
-                SiloButton("RESET FILTERS", id: "reset", in: box(96, start + 77, 168, 44))
-            } else {
-                SiloScrollView("Citizen records", id: "records", in: box(8, start, 344, height),
-                               height: CGFloat(total) * Self.rowHeight, offset: directory.position * Self.rowHeight) {
-                    for index in directory.visible {
-                        row(directory.matches[index], y: CGFloat(index) * Self.rowHeight)
-                    }
+        SiloVStack {
+            SiloVStack(spacing: 7) {
+                search.frame(height: 43)
+                SiloHStack(spacing: 8) {
+                    menuButton(directory.band.rawValue, id: "levels", menu: .band)
+                    menuButton("SORT  /  " + directory.order.rawValue, id: "order", menu: .order)
                 }
-            }
-            SiloShape(.fill(box(8, 545, 344, 1)), intensity: 0.54)
-            SiloText(String(format: "%02d–%02d / %02d", first, last, total),
-                     in: box(12, 553, 116, 34), size: 14, ink: .phosphor, font: .terminal)
-            SiloProgressBar(Double(last) / Double(max(1, total)), in: box(132, 567, 82, 6))
-            if directory.position > 0 {
-                SiloButton("‹  PREV", id: "previous", in: box(224, 550, 62, 42), style: .plain)
-            }
-            if last < total {
-                SiloButton("NEXT  ›", id: "next", in: box(290, 550, 62, 42), style: .plain)
+            }.padding(vertical: 8)
+            if let menu = directory.menu { choices(menu) }
+            SiloPanel(border: nil) {
+                SiloShape(intensity: 0.81) { .fill($0) }
+                columns(nil)
+            }.frame(height: 26).padding(vertical: 2)
+            records.frame(height: CGFloat(directory.capacity) * Self.rowHeight)
+            SiloShape(intensity: 0.54) { .fill($0) }.frame(height: 1)
+            footer.frame(height: .infinity)
+        }.padding(horizontal: 8)
+    }
+
+    private var search: some SiloComponent {
+        SiloHStack(spacing: 6) {
+            SiloTextField("Name, file no. or occupation", id: "query", value: directory.query, focused: editing)
+            if directory.query.isEmpty && !editing {
+                SiloPanel(border: nil) {
+                    SiloButton("", id: "find", label: "Search", ink: .cyan)
+                    SiloShape(.path((0...20).map { i in
+                        let t = .pi * Double(i) / 10
+                        return CGPoint(x: 21 + 7 * cos(t), y: 19 + 7 * sin(t))
+                    }, width: 1.6), ink: .cyan, traceID: "search.lens")
+                    SiloShape(.path([.init(x: 26, y: 24), .init(x: 33, y: 31)], width: 2),
+                              ink: .cyan, traceID: "search.handle")
+                }.frame(width: 48)
+            } else {
+                SiloButton("×", id: "clear", label: "Clear search", ink: .cyan, size: 24).frame(width: 48)
             }
         }
     }
 
-    private func menuButton(_ title: String, id: String, x: CGFloat, menu: Directory.Menu) -> some SiloComponent {
+    private func menuButton(_ title: String, id: String, menu: Directory.Menu) -> some SiloComponent {
         let active = directory.menu == menu
-        let dy: CGFloat = active ? -4 : 4
-        return SiloPanel(box(x, 119, 168, 44), border: nil) {
-            SiloButton("", id: id, in: box(1, 1, 166, 42), label: title,
-                       style: active ? .filled : .outline)
-            SiloText(title, in: box(11, 2, 130, 40), size: 14, ink: active ? .background : .phosphor)
-            SiloShape(.path([.init(x: 142, y: 22 - dy / 2), .init(x: 148, y: 22 + dy / 2),
-                             .init(x: 154, y: 22 - dy / 2)], width: 1.5), ink: active ? .background : .phosphor)
+        let ink: Ink = active ? .background : .phosphor
+        let dy: CGFloat = active ? -2 : 2
+        return SiloPanel(border: nil) {
+            SiloButton("", id: id, label: title, style: active ? .filled : .outline)
+            SiloHStack(spacing: 4) {
+                SiloText(title, ink: ink)
+                SiloShape(ink: ink) { rect in
+                    .path([.init(x: 1, y: rect.midY - dy), .init(x: 7, y: rect.midY + dy),
+                           .init(x: 13, y: rect.midY - dy)], width: 1.5)
+                }.frame(width: 16, height: 12)
+            }.padding(horizontal: 10)
         }
     }
 
     private func choices(_ menu: Directory.Menu) -> some SiloComponent {
         let options = menu == .band ? Directory.Band.allCases.map(\.rawValue) : Directory.Order.allCases.map(\.rawValue)
         let active = menu == .band ? directory.band.rawValue : directory.order.rawValue
-        let x: CGFloat = menu == .band ? 8 : 184
-        return SiloPanel(box(0, 164, 360, 180), border: nil) {
-            SiloShape(.hatch(box(8, 4, 344, 168), spacing: 5), ink: .cyan, intensity: 0.16)
-            for (index, value) in options.enumerated() {
-                let y = CGFloat(index) * 43 + 1
-                SiloShape(.fill(box(x, y, 168, 42)), ink: .background)
-                SiloButton(value, id: "option.\(index)", in: box(x, y, 168, 42),
-                           style: value == active ? .filled : .outline, ink: .cyan)
+        let close = SiloPanel(border: nil) {
+            SiloButton("CLOSE", id: "dismiss", style: .plain).frame(width: 136, height: 44)
+        }.frame(width: .infinity, height: .infinity)
+        return SiloPanel(border: nil) {
+            SiloShape(ink: .cyan, intensity: 0.16) { .hatch($0, spacing: 5) }
+            SiloHStack(alignment: .top, spacing: 8) {
+                if menu == .order { close }
+                SiloVStack(spacing: 1) {
+                    for (index, value) in options.enumerated() {
+                        SiloPanel(border: nil) {
+                            SiloShape(ink: .background) { .fill($0) }
+                            SiloButton(value, id: "option.\(index)", style: value == active ? .filled : .outline,
+                                       ink: .cyan)
+                        }.frame(height: 42)
+                    }
+                }
+                if menu == .band { close }
             }
-            SiloButton("CLOSE", id: "dismiss", in: box(360 - x - 152, 66, 136, 44), style: .plain)
+        }.frame(height: 4 * Self.rowHeight)
+    }
+
+    private var records: some SiloComponent {
+        let visible = directory.visible
+        return SiloPanel(border: nil) {
+            if directory.matches.isEmpty {
+                SiloVStack(alignment: .center, spacing: 16) {
+                    SiloText("NO MATCHING RECORDS", size: 17, alignment: .center)
+                    SiloButton("RESET FILTERS", id: "reset").frame(width: 168)
+                }.padding(vertical: 30)
+            } else {
+                SiloScrollView("Citizen records", id: "records", height: CGFloat(directory.matches.count) * Self.rowHeight,
+                               offset: directory.position * Self.rowHeight) {
+                    SiloVStack {
+                        // Keep the absolute scroll offset without building off-screen rows.
+                        SiloSpacer().frame(height: CGFloat(visible.lowerBound) * Self.rowHeight)
+                        for index in visible {
+                            columns(directory.matches[index]).frame(height: Self.rowHeight)
+                        }
+                    }
+                }
+            }
         }
     }
 
-    private func row(_ person: CitizenRecord, y: CGFloat) -> some SiloComponent {
-        let name = person.givenName + " " + person.familyName
-        return SiloPanel(box(0, y, 333, Self.rowHeight), border: nil) {
-            SiloButton("", id: "file." + person.number, in: box(0, 0, 333, Self.rowHeight),
-                       label: "\(name), \(person.occupation), level \(person.level), file \(person.number)", style: .plain)
-            SiloText(person.number, in: box(8, 0, 66, 43), size: 13, ink: .phosphor, font: .terminal)
-            SiloText(name.uppercased(), in: box(81, 2, 164, 22), size: 16)
-            SiloText(person.occupation, in: box(81, 22, 164, 18), size: 13, ink: .cyan, intensity: 0.88)
-            SiloText(String(format: "%03d", person.level), in: box(251, 0, 50, 43), size: 14,
-                     alignment: .trailing, font: .terminal)
-            SiloShape(.path([.init(x: 315, y: 17), .init(x: 320, y: 22), .init(x: 315, y: 27)], width: 1.3),
-                      ink: .phosphor, intensity: 0.82)
-            SiloShape(.fill(box(0, 42, 330, 0.7)), intensity: 0.24)
+    // Share the column widths, including the scrollbar gutter, with the heading.
+    private func columns(_ person: CitizenRecord?) -> some SiloComponent {
+        let name = person.map { $0.givenName + " " + $0.familyName }
+        let numberWidth: CGFloat = 65
+        let levelWidth: CGFloat = 50
+        let arrowWidth: CGFloat = 8
+        return SiloHStack {
+            SiloPanel(border: nil) {
+                if let person, let name {
+                    SiloButton("", id: "file." + person.number,
+                               label: "\(name), \(person.occupation), level \(person.level), file \(person.number)",
+                               style: .plain)
+                    SiloShape(intensity: 0.24) { rect in
+                        .fill(CGRect(x: 0, y: rect.maxY - 1, width: rect.width, height: 0.7))
+                    }
+                }
+                SiloHStack(spacing: 8) {
+                    if let person, let name {
+                        SiloText(person.number, size: 13, ink: .phosphor, font: .terminal).frame(width: numberWidth)
+                        SiloVStack {
+                            SiloText(name.uppercased(), size: 16)
+                            SiloText(person.occupation, size: 13, ink: .cyan, intensity: 0.88)
+                        }
+                        SiloText(String(format: "%03d", person.level), alignment: .trailing, font: .terminal)
+                            .frame(width: levelWidth)
+                        SiloShape(.path([.init(x: 1, y: 1), .init(x: 6, y: 6), .init(x: 1, y: 11)], width: 1.3),
+                                  intensity: 0.82).frame(width: arrowWidth, height: 12)
+                    } else {
+                        SiloText("FILE NO.", size: 12, ink: .background).frame(width: numberWidth)
+                        SiloText("NAME  /  ASSIGNMENT", size: 12, ink: .background)
+                        SiloText("LEVEL", size: 12, ink: .background, alignment: .trailing).frame(width: levelWidth)
+                        SiloSpacer().frame(width: arrowWidth)
+                    }
+                }.padding(horizontal: 8)
+            }
+            SiloSpacer().frame(width: 11)
         }
     }
 
-    func box(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat) -> CGRect {
-        CGRect(x: x, y: y, width: w, height: h)
+    private var footer: some SiloComponent {
+        let total = directory.matches.count
+        let first = total == 0 ? 0 : directory.visible.lowerBound + 1
+        let last = directory.visible.upperBound
+        return SiloHStack(spacing: 8) {
+            SiloText(String(format: "%02d–%02d / %02d", first, last, total),
+                     ink: .phosphor, font: .terminal).frame(width: 116)
+            SiloProgressBar(Double(last) / Double(max(1, total)))
+            SiloPanel(border: nil) {
+                if directory.position > 0 { SiloButton("‹  PREV", id: "previous", style: .plain) }
+            }.frame(width: 62, height: 44)
+            SiloPanel(border: nil) {
+                if last < total { SiloButton("NEXT  ›", id: "next", style: .plain) }
+            }.frame(width: 62, height: 44)
+        }
     }
 }

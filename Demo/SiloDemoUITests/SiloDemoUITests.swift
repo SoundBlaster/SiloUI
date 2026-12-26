@@ -254,6 +254,38 @@ final class SiloDemoUITests: XCTestCase {
 
 extension SiloDemoUITests {
     @MainActor
+    func testJudicialReflowsOnRotation() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["--judicial"]
+        XCUIDevice.shared.orientation = .portrait
+        defer { XCUIDevice.shared.orientation = .portrait }
+        app.launch()
+        let field = app.textFields["judicial.query"]
+        let find = app.buttons["judicial.find"]
+        XCTAssertTrue(find.waitForExistence(timeout: 6))
+        let original = find.frame
+        let wide = NSPredicate { object, _ in
+            guard let field = object as? XCUIElement else { return false }
+            return abs(field.frame.width - 530) < 1
+        }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let expanded = XCTNSPredicateExpectation(predicate: wide, object: field)
+        let result = XCTWaiter.wait(for: [expanded], timeout: 6)
+        capture("Judicial wide")
+        XCTAssertEqual(result, .completed)
+        XCTAssertEqual(field.frame.width, 530, accuracy: 1)
+        XCTAssertEqual(find.frame.width, 48, accuracy: 1)
+        XCTAssertEqual(field.frame.maxX + 6, find.frame.minX, accuracy: 1)
+        app.buttons["judicial.order"].tap()
+        XCTAssertTrue(app.buttons["judicial.option.1"].waitForExistence(timeout: 3))
+        XCUIDevice.shared.orientation = .portrait
+        XCTAssertTrue(find.wait(for: \.frame, toEqual: original, timeout: 6))
+        app.buttons["judicial.option.1"].tap()
+        XCTAssertFalse(app.buttons["judicial.option.1"].exists)
+    }
+
+    @MainActor
     func testJudicial() {
         continueAfterFailure = false
         let app = XCUIApplication()
