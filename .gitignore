@@ -1,0 +1,23 @@
+# Original reference media stays local.
+/References/*
+!/References/*.md
+
+# Build and test output. Keep the shared scheme and Package.resolved.
+.build/
+.swiftpm/
+DerivedData/
+*.xcresult/
+*.xcarchive/
+*.ipa
+xcuserdata/
+*.xcuserstate
+.DS_Store
+
+# Local signing material and overrides.
+*.p12
+*.p8
+*.mobileprovision
+*.provisionprofile
+.env
+.env.*
+!.env.example

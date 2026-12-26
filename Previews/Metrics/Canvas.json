@@ -1,0 +1,10 @@
+{
+  "displayLinkP50ms" : 16.67250000173226,
+  "displayLinkP95ms" : 16.67250000173226,
+  "displayLinkSamples" : 240,
+  "estimatedMissedCallbacks" : 0,
+  "idleFootprintMiB" : 18.985992431640625,
+  "lowPowerMode" : 1,
+  "peakFootprintMiB" : 58.454742431640625,
+  "timeSince1970" : 1798319172.5019
+}

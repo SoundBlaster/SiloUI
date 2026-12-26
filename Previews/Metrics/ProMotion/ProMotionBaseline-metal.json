@@ -1,0 +1,18 @@
+{
+  "displayLinkP50ms" : 16.67250000173226,
+  "displayLinkP95ms" : 16.67250000173226,
+  "displayLinkSamples" : 240,
+  "displayLinkSuspended" : 1,
+  "drawCallsLast" : 13,
+  "estimatedMissedCallbacks" : 0,
+  "gpuMeanMs" : 3.5117063802942994,
+  "gpuP95ms" : 3.6682916688732803,
+  "idleFootprintMiB" : 56.814140319824219,
+  "lowPowerMode" : 0,
+  "peakFootprintMiB" : 119.78289031982422,
+  "presentedP50ms" : 16.672624999046093,
+  "presentedP95ms" : 16.672666668455349,
+  "timeSince1970" : 1798320849.3911209,
+  "vsyncsBelowMaximumRefresh" : 241,
+  "windowSubmissions" : 128
+}

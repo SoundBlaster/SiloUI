@@ -1,0 +1,989 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		05F3B602B8365A37A2F25F8A /* DisplayControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15AB681A8772A5A90BB8D660 /* DisplayControls.swift */; };
+		05F82656ED07C2BE44831B11 /* SiloZeroKit in Frameworks */ = {isa = PBXBuildFile; productRef = F76D9715A26BBABA23A338C2 /* SiloZeroKit */; };
+		16A6A853191DA179B69758C1 /* VectorRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0149D9512EC4FC413139987 /* VectorRecord.swift */; };
+		16EE85AAB7EC6A9C0E40BC88 /* SiloZeroKit in Frameworks */ = {isa = PBXBuildFile; productRef = 4ABC70A4DA1F813EA83C7847 /* SiloZeroKit */; };
+		1EDEECE7EE644D4E8D21F773 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A62755C3A9DB87A3EE3D3EBC /* Assets.xcassets */; };
+		26EB9A0C3F61685DC2850192 /* CitizenRecordFeature in Frameworks */ = {isa = PBXBuildFile; productRef = EF4FA69B06A610F5F04E3E25 /* CitizenRecordFeature */; };
+		27BE94B85299CDF1B73632FC /* MessagePreviewFeature in Frameworks */ = {isa = PBXBuildFile; productRef = F875969339E73778941F218E /* MessagePreviewFeature */; };
+		27CFEC9A5EE136275B31EC41 /* DemoRoot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66200976C4290341243DF592 /* DemoRoot.swift */; };
+		28940159D1CBBD390D7D192C /* ComparisonModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33CAC3055322880520F52EA8 /* ComparisonModel.swift */; };
+		2BBF5513A3A08F0672916111 /* JudicialRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B9CC0046C6020A1A3450F33 /* JudicialRecord.swift */; };
+		2C698D7F8B3CEAA6BF89A0F2 /* RecordPortrait.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20BF1D22498087D025CC371A /* RecordPortrait.swift */; };
+		32272C333C86E94D7438BCE7 /* NativeRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6484F64AB2B6AAE5563963D /* NativeRecord.swift */; };
+		3A400775645E257BAA6866EF /* ProfileRun.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3605F6D00BB4CB6FEE932C3 /* ProfileRun.swift */; };
+		3B47A25FD9B497689A098591 /* CitizenRecordFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 2269CA9441ABDB887ECEF95F /* CitizenRecordFeature */; };
+		40B485DE1B9D5D21F6F2A6DA /* SiloPhosphor in Frameworks */ = {isa = PBXBuildFile; productRef = B3DAD8396483606180474963 /* SiloPhosphor */; };
+		4F219BD0E41AD201881C409E /* NativePreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = A18AF8DE183E8B3C3678CE39 /* NativePreview.swift */; };
+		54EAEE74DEA523772D8A6F1D /* RecordLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7A23E076DF5C76C86AA32C5 /* RecordLayout.swift */; };
+		5F37927EA4BD46240CC6728F /* MessageComparison.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60B7FFF689AE3FA0235529B4 /* MessageComparison.swift */; };
+		5FE2C5A37922F3355D1D5F19 /* SiloCore in Frameworks */ = {isa = PBXBuildFile; productRef = 48DD52485ECC24E6583A8A15 /* SiloCore */; };
+		60F8D4A4A41921F96AC1064D /* PanelGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56CDE66FE8908BCD4F825480 /* PanelGeometry.swift */; };
+		676ABCC3C17987CDB4E81C2E /* RecordComparison.swift in Sources */ = {isa = PBXBuildFile; fileRef = 061F03734328BF5497F216EA /* RecordComparison.swift */; };
+		685B295F7C36FF7805BC64D2 /* JudicialPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0DC184C1F6E48FA7EB1F46 /* JudicialPage.swift */; };
+		76D146A96C72956AE9A31D55 /* SiloComponents in Frameworks */ = {isa = PBXBuildFile; productRef = DD9730FD8B8A26C32FAC46EF /* SiloComponents */; };
+		7A9B5C0F93403FE9E0F1126E /* RecordScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CA223BFAFB86A96065C9063 /* RecordScene.swift */; };
+		899909115B97C0922EF26BD5 /* RecordPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74EF273892F7ECF52EFE0B9F /* RecordPage.swift */; };
+		89AF40912A658FE6DB812FA8 /* RecordProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 725670C92CB16BD60362A6E5 /* RecordProfile.swift */; };
+		8B3187CD51868ECD46D24A43 /* ComparisonPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 580148CC145D3C8F99714D37 /* ComparisonPage.swift */; };
+		8FCA6EFABA85CC4114D4F14E /* SiloDemoUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 934349BC0301A9D8CDC7EA1B /* SiloDemoUITests.swift */; };
+		949F6F9799094F173551E017 /* SiloDemoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EB31319AA922961760FE70B /* SiloDemoApp.swift */; };
+		A120E611E2F0BAF3D2FC0E09 /* LabStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA4060AF104F64CF79B1BAF5 /* LabStyle.swift */; };
+		AD8C402D037562A250425CEA /* JudicialFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 847D37E40BC07C3F3A10FEF1 /* JudicialFeature */; };
+		B164DA317A0E529739EC9BA3 /* MetalPilotPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 470C033827FB1FC8C2DCEFFE /* MetalPilotPage.swift */; };
+		B60104D34378B3862763459E /* JudicialScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53CE245ACDBE6E1B49A508D4 /* JudicialScene.swift */; };
+		BD91212DBB78D677E8284362 /* ComparisonTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F1EC63D2FA3DB447FBBA2AC /* ComparisonTests.swift */; };
+		BEF26ADA59B4B6F02AE96703 /* DirectoryRecords.swift in Sources */ = {isa = PBXBuildFile; fileRef = F75B63CB21DBDC16E4D1C1FF /* DirectoryRecords.swift */; };
+		C49B05D72F7D6BA79B76AD77 /* MessagePreviewFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 6CBC12483D4BF5733396F6FA /* MessagePreviewFeature */; };
+		C774526A5610494DD9749640 /* SiloCanvas in Frameworks */ = {isa = PBXBuildFile; productRef = 64CBD189933BF7B511569B5E /* SiloCanvas */; };
+		E0DA3C7D991A02684BCE2E7E /* PlaybackControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE55947858A8FE483E51894E /* PlaybackControls.swift */; };
+		E9B87E875E5B841894F4A23B /* MessageScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5521FFDF42253B33903C3EE1 /* MessageScene.swift */; };
+		EC30293BB43A36525C832D11 /* AppDependencies.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04D2C9624758C6AFDFF4A7E0 /* AppDependencies.swift */; };
+		F0A96F22EE04CEE602D541F9 /* SiloCore in Frameworks */ = {isa = PBXBuildFile; productRef = 54F944AE81EB64AEBF228BD5 /* SiloCore */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		104969BB7ED2239C62AD773C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7F96B1E32C1190133E9230D3 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6FC99BAED6488DA6B519ECC2;
+			remoteInfo = SiloDemo;
+		};
+		E22E24F98FE4F67096F87FE3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7F96B1E32C1190133E9230D3 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6FC99BAED6488DA6B519ECC2;
+			remoteInfo = SiloDemo;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		04D2C9624758C6AFDFF4A7E0 /* AppDependencies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDependencies.swift; sourceTree = "<group>"; };
+		061F03734328BF5497F216EA /* RecordComparison.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordComparison.swift; sourceTree = "<group>"; };
+		0CA223BFAFB86A96065C9063 /* RecordScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordScene.swift; sourceTree = "<group>"; };
+		0CF30942D705F717EF214DE2 /* CitizenRecordFeature */ = {isa = PBXFileReference; lastKnownFileType = folder; name = CitizenRecordFeature; path = LocalPackages/CitizenRecordFeature; sourceTree = SOURCE_ROOT; };
+		15AB681A8772A5A90BB8D660 /* DisplayControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayControls.swift; sourceTree = "<group>"; };
+		20BF1D22498087D025CC371A /* RecordPortrait.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordPortrait.swift; sourceTree = "<group>"; };
+		33CAC3055322880520F52EA8 /* ComparisonModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComparisonModel.swift; sourceTree = "<group>"; };
+		373A671234898DAB74E569FA /* SiloComponents */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SiloComponents; path = ../Packages/SiloComponents; sourceTree = SOURCE_ROOT; };
+		3F1EC63D2FA3DB447FBBA2AC /* ComparisonTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComparisonTests.swift; sourceTree = "<group>"; };
+		3FE0FC72BF427776CF26938C /* SiloDemoUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SiloDemoUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		470C033827FB1FC8C2DCEFFE /* MetalPilotPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalPilotPage.swift; sourceTree = "<group>"; };
+		48230CB7F43777E871C6FD70 /* SiloCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SiloCore; path = ../Packages/SiloCore; sourceTree = SOURCE_ROOT; };
+		53CE245ACDBE6E1B49A508D4 /* JudicialScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JudicialScene.swift; sourceTree = "<group>"; };
+		5521FFDF42253B33903C3EE1 /* MessageScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageScene.swift; sourceTree = "<group>"; };
+		56CDE66FE8908BCD4F825480 /* PanelGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelGeometry.swift; sourceTree = "<group>"; };
+		580148CC145D3C8F99714D37 /* ComparisonPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComparisonPage.swift; sourceTree = "<group>"; };
+		5B9CC0046C6020A1A3450F33 /* JudicialRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JudicialRecord.swift; sourceTree = "<group>"; };
+		60B7FFF689AE3FA0235529B4 /* MessageComparison.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageComparison.swift; sourceTree = "<group>"; };
+		66200976C4290341243DF592 /* DemoRoot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoRoot.swift; sourceTree = "<group>"; };
+		725670C92CB16BD60362A6E5 /* RecordProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordProfile.swift; sourceTree = "<group>"; };
+		74EF273892F7ECF52EFE0B9F /* RecordPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordPage.swift; sourceTree = "<group>"; };
+		7EB31319AA922961760FE70B /* SiloDemoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiloDemoApp.swift; sourceTree = "<group>"; };
+		934349BC0301A9D8CDC7EA1B /* SiloDemoUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiloDemoUITests.swift; sourceTree = "<group>"; };
+		A18AF8DE183E8B3C3678CE39 /* NativePreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativePreview.swift; sourceTree = "<group>"; };
+		A62755C3A9DB87A3EE3D3EBC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		AA4060AF104F64CF79B1BAF5 /* LabStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabStyle.swift; sourceTree = "<group>"; };
+		AE55947858A8FE483E51894E /* PlaybackControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackControls.swift; sourceTree = "<group>"; };
+		B3D43891B4AE6B6D60710F55 /* JudicialFeature */ = {isa = PBXFileReference; lastKnownFileType = folder; name = JudicialFeature; path = LocalPackages/JudicialFeature; sourceTree = SOURCE_ROOT; };
+		C0149D9512EC4FC413139987 /* VectorRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VectorRecord.swift; sourceTree = "<group>"; };
+		C048534219D661B1398228C7 /* SiloPhosphor */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SiloPhosphor; path = ../Packages/SiloPhosphor; sourceTree = SOURCE_ROOT; };
+		C6D93222BE07DD6372D4BAA3 /* MessagePreviewFeature */ = {isa = PBXFileReference; lastKnownFileType = folder; name = MessagePreviewFeature; path = LocalPackages/MessagePreviewFeature; sourceTree = SOURCE_ROOT; };
+		C7254A36813C64C894B00D22 /* SiloDemo.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SiloDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C7A23E076DF5C76C86AA32C5 /* RecordLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordLayout.swift; sourceTree = "<group>"; };
+		D6484F64AB2B6AAE5563963D /* NativeRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeRecord.swift; sourceTree = "<group>"; };
+		DB7E57F146579F8E3E9BB864 /* SiloCanvas */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SiloCanvas; path = ../Packages/SiloCanvas; sourceTree = SOURCE_ROOT; };
+		E90B40E136AC0E9B5366BCEC /* SiloDemoTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SiloDemoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F3605F6D00BB4CB6FEE932C3 /* ProfileRun.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileRun.swift; sourceTree = "<group>"; };
+		F75B63CB21DBDC16E4D1C1FF /* DirectoryRecords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectoryRecords.swift; sourceTree = "<group>"; };
+		F8471DDCBE8BDF467799F58D /* SiloZeroKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SiloZeroKit; path = ../Packages/SiloZeroKit; sourceTree = SOURCE_ROOT; };
+		FA0DC184C1F6E48FA7EB1F46 /* JudicialPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JudicialPage.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		09F02D9C308FD693B6AE8054 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5FE2C5A37922F3355D1D5F19 /* SiloCore in Frameworks */,
+				05F82656ED07C2BE44831B11 /* SiloZeroKit in Frameworks */,
+				C49B05D72F7D6BA79B76AD77 /* MessagePreviewFeature in Frameworks */,
+				3B47A25FD9B497689A098591 /* CitizenRecordFeature in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CC27B02AC2D46C79FEF6B0E4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F0A96F22EE04CEE602D541F9 /* SiloCore in Frameworks */,
+				C774526A5610494DD9749640 /* SiloCanvas in Frameworks */,
+				16EE85AAB7EC6A9C0E40BC88 /* SiloZeroKit in Frameworks */,
+				40B485DE1B9D5D21F6F2A6DA /* SiloPhosphor in Frameworks */,
+				76D146A96C72956AE9A31D55 /* SiloComponents in Frameworks */,
+				AD8C402D037562A250425CEA /* JudicialFeature in Frameworks */,
+				27BE94B85299CDF1B73632FC /* MessagePreviewFeature in Frameworks */,
+				26EB9A0C3F61685DC2850192 /* CitizenRecordFeature in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0E83FB278711D266B9A2FE24 /* providers */ = {
+			isa = PBXGroup;
+			children = (
+				04D2C9624758C6AFDFF4A7E0 /* AppDependencies.swift */,
+				F75B63CB21DBDC16E4D1C1FF /* DirectoryRecords.swift */,
+			);
+			path = providers;
+			sourceTree = "<group>";
+		};
+		17BE3F40C104F2C426717AAF /* entrypoint */ = {
+			isa = PBXGroup;
+			children = (
+				66200976C4290341243DF592 /* DemoRoot.swift */,
+				7EB31319AA922961760FE70B /* SiloDemoApp.swift */,
+			);
+			path = entrypoint;
+			sourceTree = "<group>";
+		};
+		1DCF12863012079229AC0AE4 /* comparison */ = {
+			isa = PBXGroup;
+			children = (
+				3423057F9431C7D698FE1674 /* model */,
+				6138FC902500E232A82CCC0D /* ui */,
+			);
+			path = comparison;
+			sourceTree = "<group>";
+		};
+		28CA22A319A52113E472791E /* record-comparison */ = {
+			isa = PBXGroup;
+			children = (
+				A5685025C31D172D9B4B84D3 /* model */,
+				8C19A101D9AE15E51ECA4935 /* ui */,
+			);
+			path = "record-comparison";
+			sourceTree = "<group>";
+		};
+		2E675E4476355E40A757A2C4 /* widgets */ = {
+			isa = PBXGroup;
+			children = (
+				99F2B4A4A2AF9084130316C2 /* message-comparison */,
+				28CA22A319A52113E472791E /* record-comparison */,
+			);
+			path = widgets;
+			sourceTree = "<group>";
+		};
+		2F12A2A55B49FF3F4F654894 /* shared */ = {
+			isa = PBXGroup;
+			children = (
+				5BDA9BEF3B0396D5FB0456C7 /* ui */,
+			);
+			path = shared;
+			sourceTree = "<group>";
+		};
+		3423057F9431C7D698FE1674 /* model */ = {
+			isa = PBXGroup;
+			children = (
+				33CAC3055322880520F52EA8 /* ComparisonModel.swift */,
+			);
+			path = model;
+			sourceTree = "<group>";
+		};
+		5AEDC7E80773BB5C47003FD3 /* model */ = {
+			isa = PBXGroup;
+			children = (
+				5521FFDF42253B33903C3EE1 /* MessageScene.swift */,
+				56CDE66FE8908BCD4F825480 /* PanelGeometry.swift */,
+			);
+			path = model;
+			sourceTree = "<group>";
+		};
+		5BDA9BEF3B0396D5FB0456C7 /* ui */ = {
+			isa = PBXGroup;
+			children = (
+				15AB681A8772A5A90BB8D660 /* DisplayControls.swift */,
+				AA4060AF104F64CF79B1BAF5 /* LabStyle.swift */,
+				F3605F6D00BB4CB6FEE932C3 /* ProfileRun.swift */,
+				20BF1D22498087D025CC371A /* RecordPortrait.swift */,
+			);
+			path = ui;
+			sourceTree = "<group>";
+		};
+		5EDD8CBCAEACA7FFAE6FAD18 /* SiloDemo */ = {
+			isa = PBXGroup;
+			children = (
+				72327D3670703BC93FDF7BFD /* app */,
+				894269CF7D237BDB11CBF894 /* pages */,
+				2F12A2A55B49FF3F4F654894 /* shared */,
+				2E675E4476355E40A757A2C4 /* widgets */,
+			);
+			path = SiloDemo;
+			sourceTree = "<group>";
+		};
+		6138FC902500E232A82CCC0D /* ui */ = {
+			isa = PBXGroup;
+			children = (
+				580148CC145D3C8F99714D37 /* ComparisonPage.swift */,
+				AE55947858A8FE483E51894E /* PlaybackControls.swift */,
+			);
+			path = ui;
+			sourceTree = "<group>";
+		};
+		6AC324F1AD0994DB42A68C0D /* judicial */ = {
+			isa = PBXGroup;
+			children = (
+				E46D6C4EC911E1C74650C6DC /* model */,
+				B15BE3957AFDD5329122034E /* ui */,
+			);
+			path = judicial;
+			sourceTree = "<group>";
+		};
+		72327D3670703BC93FDF7BFD /* app */ = {
+			isa = PBXGroup;
+			children = (
+				17BE3F40C104F2C426717AAF /* entrypoint */,
+				0E83FB278711D266B9A2FE24 /* providers */,
+			);
+			path = app;
+			sourceTree = "<group>";
+		};
+		7C3C38A7FAAD6FCA45521EF7 /* ui */ = {
+			isa = PBXGroup;
+			children = (
+				74EF273892F7ECF52EFE0B9F /* RecordPage.swift */,
+				725670C92CB16BD60362A6E5 /* RecordProfile.swift */,
+			);
+			path = ui;
+			sourceTree = "<group>";
+		};
+		80D02516D22FBE15D73AA3F3 = {
+			isa = PBXGroup;
+			children = (
+				BC7AF9DD4ED0D601CB745CFF /* Packages */,
+				CF4B3A5969C55A2AC79707D3 /* Resources */,
+				5EDD8CBCAEACA7FFAE6FAD18 /* SiloDemo */,
+				E0B077A1ABC5680BD3539E6D /* SiloDemoTests */,
+				FA2024F9F570C149158E1EB5 /* SiloDemoUITests */,
+				AA77C9CDBB34442BDD5D3B02 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		890BBF3FADD908582966EFFE /* record */ = {
+			isa = PBXGroup;
+			children = (
+				7C3C38A7FAAD6FCA45521EF7 /* ui */,
+			);
+			path = record;
+			sourceTree = "<group>";
+		};
+		894269CF7D237BDB11CBF894 /* pages */ = {
+			isa = PBXGroup;
+			children = (
+				1DCF12863012079229AC0AE4 /* comparison */,
+				6AC324F1AD0994DB42A68C0D /* judicial */,
+				A02F6B187FFAA8D2D4F47E42 /* metal-pilot */,
+				890BBF3FADD908582966EFFE /* record */,
+			);
+			path = pages;
+			sourceTree = "<group>";
+		};
+		8C19A101D9AE15E51ECA4935 /* ui */ = {
+			isa = PBXGroup;
+			children = (
+				D6484F64AB2B6AAE5563963D /* NativeRecord.swift */,
+				061F03734328BF5497F216EA /* RecordComparison.swift */,
+				C0149D9512EC4FC413139987 /* VectorRecord.swift */,
+			);
+			path = ui;
+			sourceTree = "<group>";
+		};
+		911E2966090617836FE6CF43 /* ui */ = {
+			isa = PBXGroup;
+			children = (
+				470C033827FB1FC8C2DCEFFE /* MetalPilotPage.swift */,
+			);
+			path = ui;
+			sourceTree = "<group>";
+		};
+		99F2B4A4A2AF9084130316C2 /* message-comparison */ = {
+			isa = PBXGroup;
+			children = (
+				5AEDC7E80773BB5C47003FD3 /* model */,
+				EDB6D8B91142E64F10F7B0EE /* ui */,
+			);
+			path = "message-comparison";
+			sourceTree = "<group>";
+		};
+		A02F6B187FFAA8D2D4F47E42 /* metal-pilot */ = {
+			isa = PBXGroup;
+			children = (
+				911E2966090617836FE6CF43 /* ui */,
+			);
+			path = "metal-pilot";
+			sourceTree = "<group>";
+		};
+		A5685025C31D172D9B4B84D3 /* model */ = {
+			isa = PBXGroup;
+			children = (
+				C7A23E076DF5C76C86AA32C5 /* RecordLayout.swift */,
+				0CA223BFAFB86A96065C9063 /* RecordScene.swift */,
+			);
+			path = model;
+			sourceTree = "<group>";
+		};
+		AA77C9CDBB34442BDD5D3B02 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C7254A36813C64C894B00D22 /* SiloDemo.app */,
+				E90B40E136AC0E9B5366BCEC /* SiloDemoTests.xctest */,
+				3FE0FC72BF427776CF26938C /* SiloDemoUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B15BE3957AFDD5329122034E /* ui */ = {
+			isa = PBXGroup;
+			children = (
+				FA0DC184C1F6E48FA7EB1F46 /* JudicialPage.swift */,
+			);
+			path = ui;
+			sourceTree = "<group>";
+		};
+		BC7AF9DD4ED0D601CB745CFF /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				0CF30942D705F717EF214DE2 /* CitizenRecordFeature */,
+				B3D43891B4AE6B6D60710F55 /* JudicialFeature */,
+				C6D93222BE07DD6372D4BAA3 /* MessagePreviewFeature */,
+				DB7E57F146579F8E3E9BB864 /* SiloCanvas */,
+				373A671234898DAB74E569FA /* SiloComponents */,
+				48230CB7F43777E871C6FD70 /* SiloCore */,
+				C048534219D661B1398228C7 /* SiloPhosphor */,
+				F8471DDCBE8BDF467799F58D /* SiloZeroKit */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		CF4B3A5969C55A2AC79707D3 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				A62755C3A9DB87A3EE3D3EBC /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		E0B077A1ABC5680BD3539E6D /* SiloDemoTests */ = {
+			isa = PBXGroup;
+			children = (
+				3F1EC63D2FA3DB447FBBA2AC /* ComparisonTests.swift */,
+			);
+			path = SiloDemoTests;
+			sourceTree = "<group>";
+		};
+		E46D6C4EC911E1C74650C6DC /* model */ = {
+			isa = PBXGroup;
+			children = (
+				5B9CC0046C6020A1A3450F33 /* JudicialRecord.swift */,
+				53CE245ACDBE6E1B49A508D4 /* JudicialScene.swift */,
+			);
+			path = model;
+			sourceTree = "<group>";
+		};
+		EDB6D8B91142E64F10F7B0EE /* ui */ = {
+			isa = PBXGroup;
+			children = (
+				60B7FFF689AE3FA0235529B4 /* MessageComparison.swift */,
+				A18AF8DE183E8B3C3678CE39 /* NativePreview.swift */,
+			);
+			path = ui;
+			sourceTree = "<group>";
+		};
+		FA2024F9F570C149158E1EB5 /* SiloDemoUITests */ = {
+			isa = PBXGroup;
+			children = (
+				934349BC0301A9D8CDC7EA1B /* SiloDemoUITests.swift */,
+			);
+			path = SiloDemoUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		6FC99BAED6488DA6B519ECC2 /* SiloDemo */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 889C838B3A71BB77DC51C9A8 /* Build configuration list for PBXNativeTarget "SiloDemo" */;
+			buildPhases = (
+				0301203F475E744DCAFE21E3 /* Sources */,
+				C1EDA7184617061FC8060976 /* Resources */,
+				CC27B02AC2D46C79FEF6B0E4 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SiloDemo;
+			packageProductDependencies = (
+				54F944AE81EB64AEBF228BD5 /* SiloCore */,
+				64CBD189933BF7B511569B5E /* SiloCanvas */,
+				4ABC70A4DA1F813EA83C7847 /* SiloZeroKit */,
+				B3DAD8396483606180474963 /* SiloPhosphor */,
+				DD9730FD8B8A26C32FAC46EF /* SiloComponents */,
+				847D37E40BC07C3F3A10FEF1 /* JudicialFeature */,
+				F875969339E73778941F218E /* MessagePreviewFeature */,
+				EF4FA69B06A610F5F04E3E25 /* CitizenRecordFeature */,
+			);
+			productName = SiloDemo;
+			productReference = C7254A36813C64C894B00D22 /* SiloDemo.app */;
+			productType = "com.apple.product-type.application";
+		};
+		9DB7630EDE4E86E4F5CA0FC3 /* SiloDemoTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 40E5F7EEE8728DBE5E1FC018 /* Build configuration list for PBXNativeTarget "SiloDemoTests" */;
+			buildPhases = (
+				040078D9F8EC2AB2F8B887FB /* Sources */,
+				09F02D9C308FD693B6AE8054 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BA18BAB7B7B2A004AE4C1DBC /* PBXTargetDependency */,
+			);
+			name = SiloDemoTests;
+			packageProductDependencies = (
+				48DD52485ECC24E6583A8A15 /* SiloCore */,
+				F76D9715A26BBABA23A338C2 /* SiloZeroKit */,
+				6CBC12483D4BF5733396F6FA /* MessagePreviewFeature */,
+				2269CA9441ABDB887ECEF95F /* CitizenRecordFeature */,
+			);
+			productName = SiloDemoTests;
+			productReference = E90B40E136AC0E9B5366BCEC /* SiloDemoTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		D063A73CD28F42152E2269F4 /* SiloDemoUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2897326FB209E5564A3B4C24 /* Build configuration list for PBXNativeTarget "SiloDemoUITests" */;
+			buildPhases = (
+				1A5DECC02E29F8F302E54847 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4BB7E8ABAF9E0AA8423D05CF /* PBXTargetDependency */,
+			);
+			name = SiloDemoUITests;
+			packageProductDependencies = (
+			);
+			productName = SiloDemoUITests;
+			productReference = 3FE0FC72BF427776CF26938C /* SiloDemoUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		7F96B1E32C1190133E9230D3 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					6FC99BAED6488DA6B519ECC2 = {
+						DevelopmentTeam = P8T2366K8X;
+						ProvisioningStyle = Automatic;
+					};
+					9DB7630EDE4E86E4F5CA0FC3 = {
+						DevelopmentTeam = P8T2366K8X;
+						ProvisioningStyle = Automatic;
+					};
+					D063A73CD28F42152E2269F4 = {
+						DevelopmentTeam = P8T2366K8X;
+						ProvisioningStyle = Automatic;
+						TestTargetID = 6FC99BAED6488DA6B519ECC2;
+					};
+				};
+			};
+			buildConfigurationList = AD7977E023A73211BD3EBF2B /* Build configuration list for PBXProject "SiloDemo" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 80D02516D22FBE15D73AA3F3;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				6B65D666DC84A52B200568A0 /* XCLocalSwiftPackageReference "LocalPackages/CitizenRecordFeature" */,
+				FF14CAE719408C90B0FB0F5E /* XCLocalSwiftPackageReference "LocalPackages/JudicialFeature" */,
+				1F1CCD85858E5212D13FEA0B /* XCLocalSwiftPackageReference "LocalPackages/MessagePreviewFeature" */,
+				75999F68462E364ECD07D33D /* XCLocalSwiftPackageReference "../Packages/SiloCanvas" */,
+				7DCA0FA44FFF814C40C1B2D9 /* XCLocalSwiftPackageReference "../Packages/SiloComponents" */,
+				2FC5323CE4BA01F0F26AD80C /* XCLocalSwiftPackageReference "../Packages/SiloCore" */,
+				2EA3B16C77115E6C013FFA23 /* XCLocalSwiftPackageReference "../Packages/SiloPhosphor" */,
+				B21205B427700FFC59451D61 /* XCLocalSwiftPackageReference "../Packages/SiloZeroKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = AA77C9CDBB34442BDD5D3B02 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				6FC99BAED6488DA6B519ECC2 /* SiloDemo */,
+				9DB7630EDE4E86E4F5CA0FC3 /* SiloDemoTests */,
+				D063A73CD28F42152E2269F4 /* SiloDemoUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C1EDA7184617061FC8060976 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1EDEECE7EE644D4E8D21F773 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0301203F475E744DCAFE21E3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EC30293BB43A36525C832D11 /* AppDependencies.swift in Sources */,
+				28940159D1CBBD390D7D192C /* ComparisonModel.swift in Sources */,
+				8B3187CD51868ECD46D24A43 /* ComparisonPage.swift in Sources */,
+				27CFEC9A5EE136275B31EC41 /* DemoRoot.swift in Sources */,
+				BEF26ADA59B4B6F02AE96703 /* DirectoryRecords.swift in Sources */,
+				05F3B602B8365A37A2F25F8A /* DisplayControls.swift in Sources */,
+				685B295F7C36FF7805BC64D2 /* JudicialPage.swift in Sources */,
+				2BBF5513A3A08F0672916111 /* JudicialRecord.swift in Sources */,
+				B60104D34378B3862763459E /* JudicialScene.swift in Sources */,
+				A120E611E2F0BAF3D2FC0E09 /* LabStyle.swift in Sources */,
+				5F37927EA4BD46240CC6728F /* MessageComparison.swift in Sources */,
+				E9B87E875E5B841894F4A23B /* MessageScene.swift in Sources */,
+				B164DA317A0E529739EC9BA3 /* MetalPilotPage.swift in Sources */,
+				4F219BD0E41AD201881C409E /* NativePreview.swift in Sources */,
+				32272C333C86E94D7438BCE7 /* NativeRecord.swift in Sources */,
+				60F8D4A4A41921F96AC1064D /* PanelGeometry.swift in Sources */,
+				E0DA3C7D991A02684BCE2E7E /* PlaybackControls.swift in Sources */,
+				3A400775645E257BAA6866EF /* ProfileRun.swift in Sources */,
+				676ABCC3C17987CDB4E81C2E /* RecordComparison.swift in Sources */,
+				54EAEE74DEA523772D8A6F1D /* RecordLayout.swift in Sources */,
+				899909115B97C0922EF26BD5 /* RecordPage.swift in Sources */,
+				2C698D7F8B3CEAA6BF89A0F2 /* RecordPortrait.swift in Sources */,
+				89AF40912A658FE6DB812FA8 /* RecordProfile.swift in Sources */,
+				7A9B5C0F93403FE9E0F1126E /* RecordScene.swift in Sources */,
+				949F6F9799094F173551E017 /* SiloDemoApp.swift in Sources */,
+				16A6A853191DA179B69758C1 /* VectorRecord.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		040078D9F8EC2AB2F8B887FB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BD91212DBB78D677E8284362 /* ComparisonTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1A5DECC02E29F8F302E54847 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8FCA6EFABA85CC4114D4F14E /* SiloDemoUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4BB7E8ABAF9E0AA8423D05CF /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6FC99BAED6488DA6B519ECC2 /* SiloDemo */;
+			targetProxy = 104969BB7ED2239C62AD773C /* PBXContainerItemProxy */;
+		};
+		BA18BAB7B7B2A004AE4C1DBC /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6FC99BAED6488DA6B519ECC2 /* SiloDemo */;
+			targetProxy = E22E24F98FE4F67096F87FE3 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		24489A675EC8F8D635A7E1DA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = ru.egormerkushev.SiloUI.Demo.Tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SiloDemo.app/SiloDemo";
+			};
+			name = Debug;
+		};
+		32AD542C8EF1B4F3A4B7F4D0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = P8T2366K8X;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		360C225F4D5AA9EB6531B132 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = ru.egormerkushev.SiloUI.Demo.Tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SiloDemo.app/SiloDemo";
+			};
+			name = Release;
+		};
+		74C508C372F7843C9A4DC557 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = SiloUI;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ru.egormerkushev.SiloUI.Demo;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		8B58F5166AFAD58E5564DB52 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = SiloUI;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ru.egormerkushev.SiloUI.Demo;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		8C8B37D77058D4973BD8D05C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = ru.egormerkushev.SiloUI.Demo.UITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = SiloDemo;
+			};
+			name = Release;
+		};
+		9AE662395113846C77D06A62 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = P8T2366K8X;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		AC5FC4B0BD04E834B4E44AC8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = ru.egormerkushev.SiloUI.Demo.UITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = SiloDemo;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2897326FB209E5564A3B4C24 /* Build configuration list for PBXNativeTarget "SiloDemoUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AC5FC4B0BD04E834B4E44AC8 /* Debug */,
+				8C8B37D77058D4973BD8D05C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		40E5F7EEE8728DBE5E1FC018 /* Build configuration list for PBXNativeTarget "SiloDemoTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				24489A675EC8F8D635A7E1DA /* Debug */,
+				360C225F4D5AA9EB6531B132 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		889C838B3A71BB77DC51C9A8 /* Build configuration list for PBXNativeTarget "SiloDemo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				74C508C372F7843C9A4DC557 /* Debug */,
+				8B58F5166AFAD58E5564DB52 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		AD7977E023A73211BD3EBF2B /* Build configuration list for PBXProject "SiloDemo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				32AD542C8EF1B4F3A4B7F4D0 /* Debug */,
+				9AE662395113846C77D06A62 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		1F1CCD85858E5212D13FEA0B /* XCLocalSwiftPackageReference "LocalPackages/MessagePreviewFeature" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = LocalPackages/MessagePreviewFeature;
+		};
+		2EA3B16C77115E6C013FFA23 /* XCLocalSwiftPackageReference "../Packages/SiloPhosphor" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../Packages/SiloPhosphor;
+		};
+		2FC5323CE4BA01F0F26AD80C /* XCLocalSwiftPackageReference "../Packages/SiloCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../Packages/SiloCore;
+		};
+		6B65D666DC84A52B200568A0 /* XCLocalSwiftPackageReference "LocalPackages/CitizenRecordFeature" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = LocalPackages/CitizenRecordFeature;
+		};
+		75999F68462E364ECD07D33D /* XCLocalSwiftPackageReference "../Packages/SiloCanvas" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../Packages/SiloCanvas;
+		};
+		7DCA0FA44FFF814C40C1B2D9 /* XCLocalSwiftPackageReference "../Packages/SiloComponents" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../Packages/SiloComponents;
+		};
+		B21205B427700FFC59451D61 /* XCLocalSwiftPackageReference "../Packages/SiloZeroKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../Packages/SiloZeroKit;
+		};
+		FF14CAE719408C90B0FB0F5E /* XCLocalSwiftPackageReference "LocalPackages/JudicialFeature" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = LocalPackages/JudicialFeature;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		2269CA9441ABDB887ECEF95F /* CitizenRecordFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CitizenRecordFeature;
+		};
+		48DD52485ECC24E6583A8A15 /* SiloCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SiloCore;
+		};
+		4ABC70A4DA1F813EA83C7847 /* SiloZeroKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SiloZeroKit;
+		};
+		54F944AE81EB64AEBF228BD5 /* SiloCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SiloCore;
+		};
+		64CBD189933BF7B511569B5E /* SiloCanvas */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SiloCanvas;
+		};
+		6CBC12483D4BF5733396F6FA /* MessagePreviewFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MessagePreviewFeature;
+		};
+		847D37E40BC07C3F3A10FEF1 /* JudicialFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = JudicialFeature;
+		};
+		B3DAD8396483606180474963 /* SiloPhosphor */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SiloPhosphor;
+		};
+		DD9730FD8B8A26C32FAC46EF /* SiloComponents */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SiloComponents;
+		};
+		EF4FA69B06A610F5F04E3E25 /* CitizenRecordFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CitizenRecordFeature;
+		};
+		F76D9715A26BBABA23A338C2 /* SiloZeroKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SiloZeroKit;
+		};
+		F875969339E73778941F218E /* MessagePreviewFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MessagePreviewFeature;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 7F96B1E32C1190133E9230D3 /* Project object */;
+}

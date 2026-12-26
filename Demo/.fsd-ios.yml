@@ -1,0 +1,4 @@
+version: 1
+root: SiloDemo
+strict: true
+architecture: true

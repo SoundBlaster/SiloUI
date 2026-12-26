@@ -1,0 +1,86 @@
+name: SiloDemo
+options:
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+packages:
+  SiloCore:
+    path: ../Packages/SiloCore
+  SiloCanvas:
+    path: ../Packages/SiloCanvas
+  SiloComponents:
+    path: ../Packages/SiloComponents
+  JudicialFeature:
+    path: LocalPackages/JudicialFeature
+  SiloPhosphor:
+    path: ../Packages/SiloPhosphor
+  SiloZeroKit:
+    path: ../Packages/SiloZeroKit
+  MessagePreviewFeature:
+    path: LocalPackages/MessagePreviewFeature
+  CitizenRecordFeature:
+    path: LocalPackages/CitizenRecordFeature
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    DEVELOPMENT_TEAM: P8T2366K8X
+    GENERATE_INFOPLIST_FILE: YES
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  SiloDemo:
+    type: application
+    platform: iOS
+    sources: [SiloDemo, Resources]
+    dependencies:
+      - package: SiloCore
+      - package: SiloCanvas
+      - package: SiloZeroKit
+      - package: SiloPhosphor
+      - package: SiloComponents
+      - package: JudicialFeature
+      - package: MessagePreviewFeature
+      - package: CitizenRecordFeature
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ru.egormerkushev.SiloUI.Demo
+        INFOPLIST_KEY_CFBundleDisplayName: SiloUI
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_FILE: Info.plist
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        MARKETING_VERSION: 0.1.0
+        CURRENT_PROJECT_VERSION: 1
+  SiloDemoTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [SiloDemoTests]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ru.egormerkushev.SiloUI.Demo.Tests
+    dependencies:
+      - target: SiloDemo
+      - package: SiloCore
+      - package: SiloZeroKit
+      - package: MessagePreviewFeature
+      - package: CitizenRecordFeature
+  SiloDemoUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [SiloDemoUITests]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ru.egormerkushev.SiloUI.Demo.UITests
+    dependencies:
+      - target: SiloDemo
+schemes:
+  SiloDemo:
+    build:
+      targets:
+        SiloDemo: all
+    test:
+      targets:
+        - SiloDemoTests
+        - SiloDemoUITests

@@ -1,0 +1,320 @@
+import XCTest
+
+final class SiloDemoUITests: XCTestCase {
+    @MainActor
+    private func capture(_ name: String) {
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
+    @MainActor
+    private func verifyValue(_ value: String, on displays: XCUIElement...) {
+        for display in displays where display.value as? String != value {
+            let predicate = NSPredicate(format: "value == %@", value)
+            let match = XCTNSPredicateExpectation(predicate: predicate, object: display)
+            XCTAssertEqual(XCTWaiter.wait(for: [match], timeout: 4), .completed,
+                           "\(display.identifier) expected \(value), got \(String(describing: display.value))")
+        }
+    }
+
+    @MainActor
+    func testRecord() {
+        let app = XCUIApplication()
+        app.launch()
+        app.segmentedControls["scenario"].buttons["Record"].tap()
+        app.segmentedControls["record.renderer"].buttons["Canvas"].tap()
+        let native = app.descendants(matching: .any)["record.Native"]
+        let canvas = app.descendants(matching: .any)["record.Canvas"]
+        XCTAssertTrue(canvas.waitForExistence(timeout: 8))
+        XCTAssertEqual(native.frame.width, canvas.frame.width, accuracy: 1)
+        XCTAssertEqual(native.frame.height, canvas.frame.height, accuracy: 1)
+        func verify(_ range: String) {
+            verifyValue(range, on: native, canvas)
+        }
+        verify("01–06 / 20")
+        XCTAssertFalse(app.buttons["record.previous"].isEnabled)
+        capture("Record start")
+        app.buttons["record.next"].tap()
+        verify("02–07 / 20")
+        app.buttons["record.previous"].tap()
+        verify("01–06 / 20")
+        app.buttons["record.replay"].tap()
+        verify("11–16 / 20")
+        capture("Record replay")
+        let rows = app.segmentedControls["rows"]
+        rows.buttons["4"].tap()
+        verify("11–14 / 20")
+        capture("Record spacious")
+        rows.buttons["6"].tap()
+        verify("11–16 / 20")
+        func drag(_ element: XCUIElement, from: CGFloat, to: CGFloat, x: CGFloat = 0.5) {
+            let a = element.coordinate(withNormalizedOffset: CGVector(dx: x, dy: from))
+            let b = element.coordinate(withNormalizedOffset: CGVector(dx: x, dy: to))
+            a.press(forDuration: 0.08, thenDragTo: b, withVelocity: .slow, thenHoldForDuration: 0.1)
+        }
+        drag(canvas, from: 0.91, to: 0.52)
+        verify("15–20 / 20")
+        XCTAssertFalse(app.buttons["record.next"].isEnabled)
+        drag(native, from: 0.54, to: 0.87)
+        verify("11–16 / 20")
+        capture("Record drag")
+        let scenario = app.segmentedControls["scenario"]
+        scenario.buttons["Mail"].tap()
+        XCTAssertTrue(app.buttons["preview.Metal"].waitForExistence(timeout: 3))
+        scenario.buttons["Record"].tap()
+        XCTAssertTrue(canvas.waitForExistence(timeout: 3))
+        verify("11–16 / 20")
+        drag(canvas, from: 0.91, to: 0.52, x: 0.96)
+        verify("01–06 / 20")
+        app.sliders["glow"].adjust(toNormalizedSliderPosition: 0)
+        XCTAssertEqual(app.sliders["glow"].value as? String, "0%")
+        capture("Record no glow")
+        app.sliders["glow"].adjust(toNormalizedSliderPosition: 1)
+        capture("Record bright")
+        app.sliders["glow"].adjust(toNormalizedSliderPosition: 0.58)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        XCTAssertTrue(canvas.waitForExistence(timeout: 3))
+        XCTAssertGreaterThan(canvas.frame.minX, native.frame.maxX)
+        app.buttons["record.next"].tap()
+        verify("02–07 / 20")
+        capture("Record landscape")
+    }
+
+    @MainActor
+    func testRecordMetal() {
+        let app = XCUIApplication()
+        app.launch()
+        app.segmentedControls["scenario"].buttons["Record"].tap()
+        let native = app.descendants(matching: .any)["record.Native"]
+        let metal = app.descendants(matching: .any)["record.Metal"]
+        let renderer = app.segmentedControls["record.renderer"]
+        XCTAssertTrue(metal.waitForExistence(timeout: 8))
+        verifyValue("01–06 / 20", on: native, metal)
+        capture("Record Metal start")
+        app.buttons["record.next"].tap()
+        verifyValue("02–07 / 20", on: native, metal)
+        renderer.buttons["Canvas"].tap()
+        let canvas = app.descendants(matching: .any)["record.Canvas"]
+        XCTAssertTrue(canvas.waitForExistence(timeout: 3))
+        verifyValue("02–07 / 20", on: native, canvas)
+        capture("Record Canvas")
+        renderer.buttons["ZeroKit"].tap()
+        XCTAssertTrue(metal.waitForExistence(timeout: 3))
+        verifyValue("02–07 / 20", on: native, metal)
+        app.segmentedControls["rows"].buttons["4"].tap()
+        verifyValue("02–05 / 20", on: native, metal)
+        capture("Record Metal four rows")
+        let start = metal.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.88))
+        let end = metal.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55))
+        start.press(forDuration: 0.08, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
+        XCTAssertEqual(native.value as? String, metal.value as? String)
+        XCTAssertNotEqual(metal.value as? String, "02–05 / 20")
+        app.sliders["glow"].adjust(toNormalizedSliderPosition: 0)
+        capture("Record Metal no glow")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let sideBySide = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in metal.frame.minX > native.frame.maxX }, object: nil
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [sideBySide], timeout: 5), .completed)
+        XCTAssertGreaterThan(metal.frame.minX, native.frame.maxX)
+        capture("Record Metal landscape")
+    }
+
+    @MainActor
+    func testMailMetal() {
+        let app = XCUIApplication()
+        app.launch()
+        app.segmentedControls["scenario"].buttons["Mail"].tap()
+        let metal = app.buttons["preview.Metal"]
+        XCTAssertTrue(metal.waitForExistence(timeout: 8))
+        verifyValue("100%", on: metal)
+        capture("Metal Mail open")
+        app.segmentedControls["mail.renderer"].buttons["Canvas"].tap()
+        XCTAssertTrue(app.buttons["preview.Canvas"].waitForExistence(timeout: 3))
+        capture("Canvas Mail open")
+        app.segmentedControls["mail.renderer"].buttons["ZeroKit"].tap()
+        XCTAssertTrue(metal.waitForExistence(timeout: 3))
+        app.buttons["phase.Header"].tap()
+        verifyValue("0%", on: metal)
+        capture("Metal Mail closed")
+        app.buttons["playback"].tap()
+        verifyValue("100%", on: metal)
+        app.buttons["phase.Panel"].tap()
+        verifyValue("55%", on: metal)
+        capture("Metal Mail panel")
+        app.buttons["phase.Message"].tap()
+        verifyValue("100%", on: metal)
+        app.sliders["glow"].adjust(toNormalizedSliderPosition: 0)
+        capture("Metal Mail no glow")
+        app.segmentedControls["mail.renderer"].buttons["Canvas"].tap()
+        let canvas = app.buttons["preview.Canvas"]
+        XCTAssertTrue(canvas.waitForExistence(timeout: 3))
+        verifyValue("100%", on: canvas)
+        capture("Canvas Mail no glow")
+        app.segmentedControls["mail.renderer"].buttons["ZeroKit"].tap()
+        XCTAssertTrue(metal.waitForExistence(timeout: 3))
+        verifyValue("100%", on: metal)
+    }
+
+    @MainActor
+    func testMetalPilot() {
+        let app = XCUIApplication()
+        app.launch()
+        app.segmentedControls["scenario"].buttons["Pilot"].tap()
+        let canvas = app.descendants(matching: .any)["pilot.Canvas"]
+        let metal = app.descendants(matching: .any)["pilot.ZeroKit / Metal"]
+        XCTAssertTrue(canvas.waitForExistence(timeout: 8))
+        XCTAssertTrue(metal.exists)
+        XCTAssertTrue(canvas.label.contains("active"))
+        XCTAssertTrue(metal.label.contains("active"))
+        app.buttons["pilot.toggle"].tap()
+        XCTAssertTrue(canvas.label.contains("standby"))
+        XCTAssertTrue(metal.label.contains("standby"))
+        let effects = app.segmentedControls["pilot.motion"]
+        effects.buttons["Instant"].tap()
+        app.buttons["pilot.toggle"].tap()
+        XCTAssertTrue(metal.label.contains("active"))
+        effects.buttons["Persistence"].tap()
+        app.buttons["pilot.toggle"].tap()
+        effects.buttons["Beam"].tap()
+        app.buttons["pilot.toggle"].tap()
+        capture("Pilot effects")
+        let lines = app.sliders["pilot.lines"]
+        XCTAssertTrue(lines.isHittable)
+        lines.adjust(toNormalizedSliderPosition: 0)
+        XCTAssertEqual(lines.normalizedSliderPosition, 0, accuracy: 0.02)
+        capture("Pilot plain type")
+        lines.adjust(toNormalizedSliderPosition: 1)
+        XCTAssertEqual(lines.normalizedSliderPosition, 1, accuracy: 0.02)
+        app.segmentedControls["scenario"].buttons["Record"].tap()
+        app.segmentedControls["scenario"].buttons["Pilot"].tap()
+        XCTAssertEqual(lines.normalizedSliderPosition, 1, accuracy: 0.02)
+        capture("Pilot full lines")
+        effects.buttons["Instant"].tap()
+        app.sliders["glow"].adjust(toNormalizedSliderPosition: 1)
+        capture("Pilot active aligned")
+        app.buttons["pilot.toggle"].tap()
+        XCTAssertTrue(metal.label.contains("standby"))
+        capture("Pilot standby aligned")
+    }
+
+    @MainActor
+    func testComparison() {
+        let app = XCUIApplication()
+        app.launch()
+        app.segmentedControls["scenario"].buttons["Mail"].tap()
+        app.segmentedControls["mail.renderer"].buttons["Canvas"].tap()
+        let native = app.buttons["preview.Native"]
+        let canvas = app.buttons["preview.Canvas"]
+        XCTAssertTrue(native.waitForExistence(timeout: 8))
+        XCTAssertTrue(canvas.exists)
+        func verify(_ percent: String) {
+            verifyValue(percent, on: native, canvas)
+        }
+        verify("100%")
+        capture("Both previews")
+        app.buttons["phase.Panel"].tap()
+        verify("55%")
+        capture("Expanded panel")
+        app.buttons["phase.Header"].tap()
+        verify("0%")
+        app.buttons["playback"].tap()
+        verify("100%")
+        app.sliders["timeline"].adjust(toNormalizedSliderPosition: 0.8)
+        let time = native.value as? String
+        XCTAssertEqual(time, canvas.value as? String)
+        XCTAssertNotEqual(time, "100%")
+        XCTAssertNotEqual(time, "0%")
+        capture("Half card")
+        app.buttons["phase.Message"].tap()
+        verify("100%")
+        app.sliders["glow"].adjust(toNormalizedSliderPosition: 0)
+        XCTAssertEqual(app.sliders["glow"].value as? String, "0%")
+        capture("Without glow")
+        app.switches["instant"].tap()
+        XCTAssertFalse(app.buttons["playback"].exists)
+        canvas.tap()
+        verify("0%")
+        native.tap()
+        verify("100%")
+        app.switches["instant"].tap()
+        app.sliders["glow"].adjust(toNormalizedSliderPosition: 0.65)
+        XCTAssertTrue(app.buttons["playback"].exists)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        XCTAssertTrue(canvas.waitForExistence(timeout: 3))
+        XCTAssertGreaterThan(canvas.frame.minX, native.frame.maxX)
+        capture("Landscape")
+    }
+}
+
+extension SiloDemoUITests {
+    @MainActor
+    func testJudicial() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        app.segmentedControls["scenario"].buttons["Judicial"].tap()
+        func button(_ id: String) -> XCUIElement { app.buttons["judicial." + id] }
+        let mara = button("file.42-061")
+        XCTAssertTrue(mara.waitForExistence(timeout: 6))
+        capture("Judicial directory")
+        button("levels").tap()
+        XCTAssertTrue(button("option.3").exists)
+        capture("Judicial menu")
+        button("option.3").tap()
+        XCTAssertFalse(button("file.42-062").exists)
+        button("order").tap()
+        button("option.1").tap()
+        XCTAssertTrue(mara.exists)
+        let field = app.textFields["judicial.query"]
+        field.tap()
+        field.typeText("ellis\n")
+        XCTAssertFalse(button("file.42-063").exists)
+        XCTAssertTrue(mara.exists)
+        capture("Judicial search")
+        mara.tap()
+        XCTAssertTrue(button("key.1").waitForExistence(timeout: 3))
+        button("key.9").tap()
+        button("erase").tap()
+        for _ in 0..<6 { button("key.0").tap() }
+        XCTAssertTrue(button("key.1").exists)
+        capture("Judicial rejected")
+        for digit in "1420" { button("key." + String(digit)).tap() }
+        capture("Judicial keypad")
+        button("key.6").tap()
+        button("key.1").tap()
+        XCTAssertTrue(button("logDown").waitForExistence(timeout: 2))
+        let log = app.descendants(matching: .any)["judicial.log"]
+        verifyValue("01–06 / 20", on: log)
+        button("logDown").tap()
+        verifyValue("02–07 / 20", on: log)
+        let start = log.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
+        let end = log.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+        start.press(forDuration: 0.08, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
+        XCTAssertNotEqual(log.value as? String, "02–07 / 20")
+        capture("Judicial detail")
+        button("close").tap()
+        XCTAssertTrue(mara.exists)
+        XCTAssertEqual(field.value as? String, "ellis")
+        button("clear").tap()
+        button("levels").tap()
+        button("option.0").tap()
+        button("order").tap()
+        button("option.0").tap()
+        let row = button("file.42-067")
+        row.press(forDuration: 0.08, thenDragTo: button("file.42-063"))
+        XCTAssertFalse(mara.exists)
+        XCTAssertTrue(button("file.42-071").exists)
+        capture("Judicial scrolled")
+        button("next").tap()
+        XCTAssertTrue(button("file.42-078").exists)
+        button("file.42-078").tap()
+        button("back").tap()
+        XCTAssertTrue(button("file.42-078").exists)
+    }
+}

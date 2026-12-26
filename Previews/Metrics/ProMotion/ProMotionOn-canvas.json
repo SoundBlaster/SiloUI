@@ -1,0 +1,17 @@
+{
+  "displayLinkHz" : 119.95680680267024,
+  "displayLinkMaxMs" : 8.3690416686295066,
+  "displayLinkP50ms" : 8.33625000086613,
+  "displayLinkP95ms" : 8.3363333324086852,
+  "displayLinkP99ms" : 8.336333336046664,
+  "displayLinkSamples" : 480,
+  "estimatedMissedCallbacks" : 0,
+  "idleFootprintMiB" : 19.704719543457031,
+  "lowPowerAtStart" : 0,
+  "lowPowerMode" : 0,
+  "peakFootprintMiB" : 61.220344543457031,
+  "sampleSeconds" : 4.0014402916676772,
+  "thermalAtEnd" : 0,
+  "thermalAtStart" : 0,
+  "timeSince1970" : 1798320890.285917
+}
