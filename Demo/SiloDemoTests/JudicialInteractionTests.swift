@@ -189,3 +189,27 @@ private func flick(_ state: inout JudicialInteraction, id: String = "records",
     #expect(state.log.position == state.log.limit)
     #expect(state.deceleration == nil)
 }
+
+@MainActor
+@Test(arguments: [8, 60, 120])
+func judicialFlickCarriesPastTheDragWithSparseOrFrequentFrames(hertz: Int) throws {
+    var state = JudicialInteraction(citizens: AppDependencies.bootstrap().citizens)
+    let controls = map(for: state)
+    let row = try #require(controls.targets.first { $0.id == "file.42-067" })
+    let start = CGPoint(x: row.frame.midX, y: row.frame.midY)
+    var session = SiloDragSession()
+    let delta = CGSize(width: 0, height: -3 * JudicialScene.rowHeight)
+    let began = session.changed(from: start, translation: delta, in: controls)
+    state.handle(try #require(began))
+    let release = CGSize(width: 0, height: -750)
+    let end = session.ended(translation: delta, velocity: release, in: map(for: state))
+    state.handle(try #require(end))
+    #expect(state.scrollValue("records") == "4–11 / 18")
+    #expect(state.deceleration?.id == "records")
+    for frame in 1...hertz {
+        state.advanceScroll(elapsed: Double(frame) / Double(hertz))
+    }
+    #expect(state.deceleration == nil)
+    #expect(state.scrollValue("records") == "7–14 / 18")
+    #expect(map(for: state).activation(of: "file.42-073") != nil)
+}
