@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import SiloComponents
 
@@ -8,9 +9,9 @@ public struct SiloDragSession: Sendable {
         let start: CGPoint
         var translation: CGSize
 
-        func event(_ phase: SiloDrag.Phase) -> SiloEvent {
+        func event(_ phase: SiloDrag.Phase, velocity: CGSize = .zero) -> SiloEvent {
             .drag(id: target.id, value: SiloDrag(phase: phase, frame: target.frame,
-                                                 start: start, translation: translation))
+                                                 start: start, translation: translation, velocity: velocity))
         }
 
         func isValid(in map: SiloInteractionMap) -> Bool {
@@ -54,14 +55,16 @@ public struct SiloDragSession: Sendable {
     }
 
     /// Ends the gesture using the recognizer's final translation, which can differ from its last update.
-    public mutating func ended(translation: CGSize, in map: SiloInteractionMap) -> SiloEvent? {
+    /// Missing or invalid velocity preserves the final position without starting momentum.
+    public mutating func ended(translation: CGSize, velocity: CGSize = .zero, in map: SiloInteractionMap) -> SiloEvent? {
         defer { state = .idle }
         guard case .captured(var capture) = state else { return nil }
         guard capture.isValid(in: map), translation.width.isFinite, translation.height.isFinite else {
             return capture.event(.cancelled)
         }
         capture.translation = translation
-        return capture.event(.ended)
+        let valid = velocity.width.isFinite && velocity.height.isFinite
+        return capture.event(.ended, velocity: valid ? velocity : .zero)
     }
 
     /// A removed or resized viewport cancels once. Ignore further samples until the recognizer ends.

@@ -29,11 +29,17 @@ public struct SiloInteractionMap: Sendable {
     /// Hit-tests a point after the host has converted it to scene coordinates.
     /// A row handles activation. Its nearest scrolling ancestor handles drags.
     public func hitTest(_ point: CGPoint, for intent: Intent) -> SiloLayout.Target? {
+        hitTest(point, for: intent, stoppingAt: nil)
+    }
+
+    /// A moving viewport intercepts a touch before any of its descendants, including nested lists.
+    func hitTest(_ point: CGPoint, for intent: Intent, stoppingAt viewportID: String?) -> SiloLayout.Target? {
         guard point.x.isFinite, point.y.isFinite else { return nil }
         var viewport: SiloLayout.Target?
         // A viewport is registered after its contents. Descend only into the frontmost subtree.
         for target in targets.reversed() where target.scrollContainerID == viewport?.id && target.frame.contains(point) {
             if target.role == .scroll {
+                if target.id == viewportID { return target }
                 viewport = target
             } else {
                 return intent == .control ? target : viewport

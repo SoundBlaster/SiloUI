@@ -403,6 +403,38 @@ extension SiloDemoUITests {
     }
 
     @MainActor
+    func testJudicialGestures() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["--judicial"]
+        app.launch()
+        func button(_ id: String) -> XCUIElement { app.buttons["judicial." + id] }
+        let list = app.descendants(matching: .any)["judicial.records"]
+        XCTAssertTrue(list.waitForExistence(timeout: 8))
+        verifyValue("1–8 / 18", on: list)
+
+        // XCTest controls the drag speed, but not SwiftUI's release velocity.
+        // Every valid landing after this drag includes record 11 and excludes record 3.
+        let start = button("file.42-067").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let end = button("file.42-064").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        start.press(forDuration: 0.15, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
+        XCTAssertTrue(button("file.42-071").waitForExistence(timeout: 4), "Visible range: \(String(describing: list.value))")
+        XCTAssertTrue(button("file.42-063").waitForNonExistence(timeout: 3))
+        XCTAssertFalse(button("key.1").exists)
+        capture("Gesture flick")
+
+        // The gutter uses track units. Moving up 70% of the track must return
+        // to the first row even if the flick reached the end of the list.
+        let bottom = list.coordinate(withNormalizedOffset: CGVector(dx: 0.99, dy: 0.85))
+        let top = list.coordinate(withNormalizedOffset: CGVector(dx: 0.99, dy: 0.15))
+        bottom.press(forDuration: 0.1, thenDragTo: top, withVelocity: .fast, thenHoldForDuration: 0)
+        verifyValue("1–8 / 18", on: list)
+        XCTAssertFalse(button("key.1").exists)
+        button("file.42-066").tap()
+        XCTAssertTrue(button("key.1").waitForExistence(timeout: 3))
+    }
+
+    @MainActor
     func testJudicial() {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -456,7 +488,8 @@ extension SiloDemoUITests {
         button("order").tap()
         button("option.0").tap()
         let row = button("file.42-067")
-        row.press(forDuration: 0.08, thenDragTo: button("file.42-063"))
+        row.press(forDuration: 0.08, thenDragTo: button("file.42-063"),
+                  withVelocity: .slow, thenHoldForDuration: 0.35)
         XCTAssertFalse(mara.exists)
         XCTAssertTrue(button("file.42-071").exists)
         capture("Judicial scrolled")

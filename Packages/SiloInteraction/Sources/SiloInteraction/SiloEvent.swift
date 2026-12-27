@@ -5,6 +5,10 @@ public enum SiloEvent: Equatable, Sendable {
     public enum Adjustment: Sendable { case increment, decrement }
 
     case activate(id: String)
+    /// Transient visual feedback only. Nil releases the pressed button without activating it.
+    case pressChanged(id: String?)
+    /// A touch in a moving viewport consumes the tap and stops deceleration.
+    case interruptScroll(id: String)
     /// Reports keyboard focus on a visible target. Nil means focus left the surface.
     case focusChanged(id: String?)
     case textChanged(id: String, value: String)
@@ -29,4 +33,6 @@ public struct SiloDrag: Equatable, Sendable {
     public let start: CGPoint
     /// Total displacement from the same starting point, including on the first sample.
     public let translation: CGSize
+    /// Release velocity in logical points per second. Zero until a successful end.
+    public let velocity: CGSize
 }

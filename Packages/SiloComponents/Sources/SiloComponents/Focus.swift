@@ -2,13 +2,23 @@ import Foundation
 import SiloCore
 
 public extension SiloLayout {
-    /// A frame-local focus indicator. The four marks use the visible target rectangle
-    /// and never enter a renderer's animated trace history.
-    func scene(focusedOn id: String?) -> Scene {
-        guard let id else { return scene }
-        let matches = targets.filter { $0.id == id }
-        guard matches.count == 1, let frame = matches.first?.frame else { return scene }
+    /// Frame-local feedback clipped to the visible target. Draw keyboard focus over
+    /// the pressed button. Neither indicator enters a renderer's animated trace history.
+    func scene(focusedOn id: String?, pressed pressedID: String? = nil) -> Scene {
+        func target(_ id: String?) -> Target? {
+            guard let id else { return nil }
+            let matches = targets.filter { $0.id == id }
+            return matches.count == 1 ? matches.first : nil
+        }
+
         var result = scene
+        if let button = target(pressedID), button.role == .button {
+            let frame = button.frame
+            result.draw(.fill(frame), ink: .cyan, intensity: 0.19, clip: frame)
+            let edge = CGRect(x: frame.minX, y: frame.minY, width: min(3, frame.width), height: frame.height)
+            result.draw(.fill(edge), ink: .highlight, clip: frame)
+        }
+        guard let frame = target(id)?.frame else { return result }
         let inset = min(3, min(frame.width, frame.height) * 0.2)
         let rect = frame.insetBy(dx: inset, dy: inset)
         let length = min(8, min(rect.width, rect.height) * 0.3)

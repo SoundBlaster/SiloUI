@@ -1,4 +1,4 @@
-/// One position for both displays, in rows. Only direct manipulation uses fractional rows.
+/// One position for both displays, in rows. Dragging and deceleration may use fractional rows.
 public struct RecordScroll: Equatable, Sendable {
     public enum Density: Int, CaseIterable, Sendable {
         case spacious = 4

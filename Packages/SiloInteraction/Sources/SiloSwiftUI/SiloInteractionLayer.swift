@@ -11,6 +11,7 @@ public struct SiloInteractionLayer: View {
     private let submitLabel: SubmitLabel
     private let text: (String) -> String
     private let scrollValue: (String) -> String
+    private let deceleratingID: String?
     private let shortcuts: [KeyEquivalent: String]
     private let handleEvent: (SiloEvent) -> SiloEventResult
 
@@ -18,14 +19,22 @@ public struct SiloInteractionLayer: View {
     @State private var drag = SiloDragSession()
     @GestureState private var recognizingDrag = false
     @State private var pendingFocus: String?
+    @State private var press = SiloPressSession()
+    @GestureState private var contact = Contact.idle
+    private static let dragDistance: CGFloat = 6
+
+    private enum Contact: Equatable {
+        case idle, down(CGPoint), moved
+    }
 
     public init(targets: [SiloLayout.Target], focus: FocusState<String?>.Binding,
                 identifierPrefix: String = "", submitLabel: SubmitLabel = .done,
                 text: @escaping (String) -> String = { _ in "" },
                 scrollValue: @escaping (String) -> String = { _ in "" },
+                deceleratingID: String? = nil,
                 onEvent: @escaping (SiloEvent) -> Void) {
         self.init(targets: targets, focus: focus, identifierPrefix: identifierPrefix, submitLabel: submitLabel,
-                  text: text, scrollValue: scrollValue, handleEvent: { event in
+                  text: text, scrollValue: scrollValue, deceleratingID: deceleratingID, handleEvent: { event in
                       onEvent(event)
                       return .none
                   })
@@ -33,10 +42,12 @@ public struct SiloInteractionLayer: View {
 
     /// Return a focus request when an action changes the set of controls, for example on menu dismissal.
     /// Shortcuts activate visible buttons only while the surface has focus outside a text editor.
+    /// Pass the moving viewport's ID to consume the touch that stops it, leaving other controls active.
     public init(targets: [SiloLayout.Target], focus: FocusState<String?>.Binding,
                 identifierPrefix: String = "", submitLabel: SubmitLabel = .done,
                 text: @escaping (String) -> String = { _ in "" },
                 scrollValue: @escaping (String) -> String = { _ in "" },
+                deceleratingID: String? = nil,
                 shortcuts: [KeyEquivalent: String] = [:],
                 handleEvent: @escaping (SiloEvent) -> SiloEventResult) {
         self.map = SiloInteractionMap(targets: targets)
@@ -45,6 +56,7 @@ public struct SiloInteractionLayer: View {
         self.submitLabel = submitLabel
         self.text = text
         self.scrollValue = scrollValue
+        self.deceleratingID = deceleratingID
         self.shortcuts = shortcuts
         self.handleEvent = handleEvent
     }
@@ -54,14 +66,27 @@ public struct SiloInteractionLayer: View {
             ForEach(map.targets) { target in
                 control(target)
                     .frame(width: target.frame.width, height: target.frame.height)
-                    .offset(x: target.frame.minX, y: target.frame.minY)
                     .accessibilityIdentifier(identifierPrefix + target.id)
                     .accessibilityLabel(target.label)
+                    .overlay {
+                        // Scroll targets follow their children in layout order. Keep the
+                        // touch catcher outside the native control's accessibility modifiers.
+                        if target.role == .scroll, target.id == deceleratingID {
+                            Color.clear.contentShape(Rectangle()).accessibilityHidden(true)
+                        }
+                    }
+                    .offset(x: target.frame.minX, y: target.frame.minY)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .contentShape(Rectangle())
         .highPriorityGesture(scrollGesture, including: map.targets.contains { $0.role == .scroll } ? .all : .subviews)
+        .simultaneousGesture(contactGesture)
+        .onChange(of: contact) {
+            if case .down(let point) = contact {
+                send(press.began(at: point, in: map, deceleratingID: deceleratingID))
+            } else { send(press.end()) }
+        }
         .onKeyPress(keys: Set([.tab, .return, .space, .upArrow, .downArrow]).union(shortcuts.keys),
                     phases: .down, action: handleKey)
         .onChange(of: focus.wrappedValue) { _, id in
@@ -76,13 +101,20 @@ public struct SiloInteractionLayer: View {
         }
         .onChange(of: map.targets, initial: true) {
             if let id = focus.wrappedValue, map.focusChange(to: id) == nil { focus.wrappedValue = nil }
+            send(press.reconcile(in: map))
             send(drag.reconcile(in: map))
         }
         // SwiftUI resets GestureState on cancellation, even when onEnded is skipped.
         .onChange(of: recognizingDrag) { if !recognizingDrag { send(drag.cancel()) } }
-        .onChange(of: scenePhase) { if scenePhase != .active { send(drag.cancel()) } }
+        .onChange(of: scenePhase) {
+            if scenePhase != .active {
+                send(press.end())
+                send(drag.cancel())
+            }
+        }
         .onDisappear {
             pendingFocus = nil
+            send(press.end())
             send(drag.cancel())
             if focus.wrappedValue != nil { _ = handleEvent(.focusChanged(id: nil)) }
             focus.wrappedValue = nil
@@ -132,6 +164,18 @@ public struct SiloInteractionLayer: View {
         }
     }
 
+    // Observe touch-down alongside the priority scroll recognizer. A ButtonStyle
+    // alone receives isPressed too late when SwiftUI waits for that drag to fail.
+    private var contactGesture: some Gesture {
+        DragGesture(minimumDistance: 0)
+            .updating($contact) { value, state, _ in
+                if state == .idle { state = .down(value.startLocation) }
+                if case .down = state, hypot(value.translation.width, value.translation.height) >= Self.dragDistance {
+                    state = .moved
+                }
+            }
+    }
+
     private func handleKey(_ press: KeyPress) -> KeyPress.Result {
         let id = focus.wrappedValue
         if press.key == .tab, press.modifiers.subtracting(.shift).isEmpty {
@@ -157,13 +201,14 @@ public struct SiloInteractionLayer: View {
     }
 
     private var scrollGesture: some Gesture {
-        DragGesture(minimumDistance: 6)
+        DragGesture(minimumDistance: Self.dragDistance)
             .updating($recognizingDrag) { _, active, _ in active = true }
             .onChanged { value in
+                send(press.end())
                 send(drag.changed(from: value.startLocation, translation: value.translation, in: map))
             }
             .onEnded { value in
-                send(drag.ended(translation: value.translation, in: map))
+                send(drag.ended(translation: value.translation, velocity: value.velocity, in: map))
             }
     }
 
