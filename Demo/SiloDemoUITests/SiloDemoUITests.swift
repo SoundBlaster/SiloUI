@@ -10,11 +10,11 @@ final class SiloDemoUITests: XCTestCase {
     }
 
     @MainActor
-    private func verifyValue(_ value: String, on displays: XCUIElement...) {
+    private func verifyValue(_ value: String, timeout: TimeInterval = 4, on displays: XCUIElement...) {
         for display in displays where display.value as? String != value {
             let predicate = NSPredicate(format: "value == %@", value)
             let match = XCTNSPredicateExpectation(predicate: predicate, object: display)
-            XCTAssertEqual(XCTWaiter.wait(for: [match], timeout: 4), .completed,
+            XCTAssertEqual(XCTWaiter.wait(for: [match], timeout: timeout), .completed,
                            "\(display.identifier) expected \(value), got \(String(describing: display.value))")
         }
     }
@@ -41,7 +41,8 @@ final class SiloDemoUITests: XCTestCase {
         app.buttons["record.previous"].tap()
         verify("01–06 / 20")
         app.buttons["record.replay"].tap()
-        verify("11–16 / 20")
+        // Replay spans ten timed updates. Allow for slower simulator presentation on CI.
+        verifyValue("11–16 / 20", timeout: 10, on: native, canvas)
         capture("Record replay")
         let rows = app.segmentedControls["rows"]
         rows.buttons["4"].tap()
