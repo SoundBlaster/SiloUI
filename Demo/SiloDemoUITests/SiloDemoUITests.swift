@@ -53,7 +53,7 @@ final class SiloDemoUITests: XCTestCase {
         func drag(_ element: XCUIElement, from: CGFloat, to: CGFloat, x: CGFloat = 0.5) {
             let a = element.coordinate(withNormalizedOffset: CGVector(dx: x, dy: from))
             let b = element.coordinate(withNormalizedOffset: CGVector(dx: x, dy: to))
-            a.press(forDuration: 0.08, thenDragTo: b, withVelocity: .slow, thenHoldForDuration: 0.1)
+            a.press(forDuration: 0.25, thenDragTo: b, withVelocity: .slow, thenHoldForDuration: 0.35)
         }
         drag(canvas, from: 0.91, to: 0.52)
         verify("15–20 / 20")
@@ -161,6 +161,21 @@ final class SiloDemoUITests: XCTestCase {
         verifyValue("100%", on: metal)
     }
 
+    // The built-in adjustment can stop partway on busy simulators. Drag from
+    // the thumb and hold at the end of the track before checking the value.
+    @MainActor
+    private func dragToEndpoint(_ slider: XCUIElement, maximum: Bool) {
+        let frame = slider.frame
+        let inset = frame.height / (2 * frame.width)
+        let thumb = inset + CGFloat(slider.normalizedSliderPosition) * (1 - 2 * inset)
+        let start = slider.coordinate(withNormalizedOffset: CGVector(dx: thumb, dy: 0.5))
+        // Drag past the edge to account for the initial travel before the thumb moves.
+        let edge = slider.coordinate(withNormalizedOffset: CGVector(dx: maximum ? 1 : 0, dy: 0.5))
+        let end = edge.withOffset(CGVector(dx: (maximum ? 1 : -1) * frame.height * 1.5, dy: 0))
+        start.press(forDuration: 0.25, thenDragTo: end,
+                    withVelocity: XCUIGestureVelocity(rawValue: 130), thenHoldForDuration: 0.35)
+    }
+
     @MainActor
     func testMetalPilot() {
         let app = XCUIApplication()
@@ -186,10 +201,10 @@ final class SiloDemoUITests: XCTestCase {
         capture("Pilot effects")
         let lines = app.sliders["pilot.lines"]
         XCTAssertTrue(lines.isHittable)
-        lines.adjust(toNormalizedSliderPosition: 0)
+        dragToEndpoint(lines, maximum: false)
         XCTAssertEqual(lines.normalizedSliderPosition, 0, accuracy: 0.02)
         capture("Pilot plain type")
-        lines.adjust(toNormalizedSliderPosition: 1)
+        dragToEndpoint(lines, maximum: true)
         XCTAssertEqual(lines.normalizedSliderPosition, 1, accuracy: 0.02)
         app.segmentedControls["scenario"].buttons["Record"].tap()
         app.segmentedControls["scenario"].buttons["Pilot"].tap()
