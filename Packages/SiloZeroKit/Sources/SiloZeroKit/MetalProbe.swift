@@ -3,11 +3,17 @@ import Foundation
 import QuartzCore
 @preconcurrency import Metal
 import ZeroKitCore
+#if os(macOS)
+import ZeroKitMac
+typealias MetalCanvas = ZeroKitCanvasView
+#else
 import ZeroKitIOS
+typealias MetalCanvas = ZeroKitIOSCanvasView
+#endif
 
 /// Optional instrumentation for one surface. No texture readback during normal rendering.
 @MainActor public final class MetalProbe {
-    weak var canvas: ZeroKitIOSCanvasView?
+    weak var canvas: MetalCanvas?
     private var capture: (@MainActor @Sendable (CGImage?) -> Void)?
 
     public init() {}
@@ -37,7 +43,7 @@ import ZeroKitIOS
                 "presentedP50ms": stats.p50PresentedMs, "presentedP95ms": stats.p95PresentedMs,
                 "gpuMeanMs": stats.avgGpuMs, "gpuP95ms": stats.p95GpuMs,
                 "vsyncsBelowMaximumRefresh": Double(stats.droppedFrames),
-                "drawCallsLast": Double(canvas.lastMetrics.drawCalls)]
+                "drawCallsLast": Double(canvas.compositor.lastMetrics.drawCalls)]
     }
 
     /// Request one copy of the SDR color attachment, after glow and before presentation.
@@ -74,7 +80,11 @@ import ZeroKitIOS
             Task { @MainActor in
                 guard let provider = CGDataProvider(data: pixels as CFData),
                       let color = CGColorSpace(name: CGColorSpace.displayP3) else { receive(nil); return }
+                #if os(macOS)
+                let alpha = CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedFirst.rawValue)
+                #else
                 let alpha = CGBitmapInfo(rawValue: CGImageAlphaInfo.noneSkipFirst.rawValue)
+                #endif
                 receive(CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32,
                                 bytesPerRow: stride, space: color, bitmapInfo: [.byteOrder32Little, alpha],
                                 provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent))

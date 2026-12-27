@@ -2,7 +2,7 @@
 
 Последний релиз [0.2.0](https://github.com/SoundBlaster/SiloUI/releases/tag/v0.2.0) · В разработке [0.3 · Взаимодействие](Packages/SiloInteraction/README.md) · [Состояние CI](https://github.com/SoundBlaster/SiloUI/actions/workflows/ci.yml)
 
-Библиотека векторного интерфейса для iPhone, iPad и Mac с Apple silicon в режиме Designed for iPad. Демо построено на FSD-iOS. Графические пакеты подключаются через SwiftPM. В демо четыре вкладки — интерактивный каталог Judicial, сравнение карточек Record, уведомление Mail и исследование эффектов Pilot.
+Библиотека векторного интерфейса для iPhone, iPad и Mac. Демо построено на FSD-iOS. Графические пакеты подключаются через SwiftPM. В демо четыре вкладки — интерактивный каталог Judicial, сравнение карточек Record, уведомление Mail и исследование эффектов Pilot.
 
 ## Как попробовать
 
@@ -10,9 +10,13 @@
 
 По умолчанию открывается Record. Аргумент `--judicial` запускает каталог, `--pilot` открывает сравнение Canvas и Metal. [Результаты проверки ProMotion и повторяемый тест прокрутки](Performance.md).
 
-### Mac с Apple silicon
+### Нативное приложение macOS
 
-Выберите в Xcode **My Mac (Designed for iPad)**, укажите свою команду в **Signing & Capabilities** и запустите **Product → Run**. В [этом режиме](https://developer.apple.com/documentation/apple-silicon/running-your-ios-apps-in-macos) macOS запускает подписанное iPad-приложение. Сохраняются SwiftUI, UIKit, Canvas и Metal через `ZeroKitIOS`. Приложение и `SiloZeroKit` используют iOS SDK. Для Intel Mac или отдельного AppKit-приложения потребуется другой хост.
+В macOS-приложении подключите продукты `SiloCore` и `SiloZeroKit`. Передайте готовую сцену в `SiloMetalSurface(scene: scene)` и задайте размер через SwiftUI. На Mac поверхность использует AppKit и `ZeroKitMac`, на iOS — UIKit и `ZeroKitIOS`. Обе версии принимают один список команд рисования. Системные поля ввода и обработчики событий остаются у приложения.
+
+### SiloDemo на Mac с Apple silicon
+
+Выберите в Xcode **My Mac (Designed for iPad)**, укажите свою команду в **Signing & Capabilities** и запустите **Product → Run**. В [этом режиме](https://developer.apple.com/documentation/apple-silicon/running-your-ios-apps-in-macos) macOS запускает подписанное iPad-приложение. Сохраняются SwiftUI, UIKit, Canvas и Metal через `ZeroKitIOS`. Сама цель `SiloDemo` использует iOS SDK.
 
 Для своего приложения подключите пакеты к iOS-target, включите iPad в **Supported Destinations** и оставьте `SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES`. Пример настроек хранится в [project.yml](Demo/project.yml).
 
@@ -119,10 +123,10 @@ struct StatusPanel: View {
 
 ## Проверка
 
-[SiloUI CI](.github/workflows/ci.yml) запускается при push в `main`, в pull request к `main` и вручную. На macOS он выполняет FSD lint, тесты восьми пакетов и оба тестовых target схемы `SiloDemo` на iPhone Air Simulator. Для `My Mac (Designed for iPad)` CI проверяет компиляцию Release без подписи. Запуск приложения на Mac требует отдельной проверки с подписью. При сбое iOS-тестов отчёт Xcode с доступными снимками хранится в артефакте `SiloDemo-xcresult` пять дней. Замеры производительности проводятся отдельно на физическом устройстве.
+[SiloUI CI](.github/workflows/ci.yml) запускается при push в `main`, в pull request к `main` и вручную. На macOS он выполняет FSD lint, тесты девяти пакетов и оба тестовых target схемы `SiloDemo` на iPhone Air Simulator. Для `My Mac (Designed for iPad)` CI проверяет компиляцию Release без подписи. Запуск приложения на Mac требует отдельной проверки с подписью. При сбое iOS-тестов отчёт Xcode с доступными снимками хранится в артефакте `SiloDemo-xcresult` пять дней. Замеры производительности проводятся отдельно на физическом устройстве.
 
 - В Xcode запустите **Product → Test** для схемы `SiloDemo` на симуляторе со стандартными настройками движения. UI-тест сохраняет снимки фаз в отчёте.
-- Тесты пакетов запускаются из корня через SwiftPM, например `swift test --package-path Packages/SiloPhosphor`. Пакет `SiloZeroKit` проверяется в тестах iOS-приложения.
+- Тесты пакетов запускаются из корня через SwiftPM, например `swift test --package-path Packages/SiloPhosphor`. Команда `swift test --package-path Packages/SiloZeroKit` на Mac с Metal проверяет кадр с кириллицей и контуром при масштабах 1× и 2×. Если Metal недоступен, графический тест пропускается.
 - Из каталога `Demo` выполните `fsd-ios lint --config .fsd-ios.yml` для проверки границ слоёв приложения. CI использует [fsd-ios 0.4.0](https://github.com/SoundBlaster/FSD/releases/tag/v0.4.0).
 
 [Архитектура](Architecture.md) · [Физика векторного дисплея](References/Display.md) · [Кадры](References/README.md) · [Разбор движения](References/Motion.md)
