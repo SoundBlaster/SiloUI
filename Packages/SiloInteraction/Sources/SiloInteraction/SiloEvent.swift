@@ -5,12 +5,19 @@ public enum SiloEvent: Equatable, Sendable {
     public enum Adjustment: Sendable { case increment, decrement }
 
     case activate(id: String)
-    /// Reports actual text input focus. Nil means that no field is focused.
+    /// Reports keyboard focus on a visible target. Nil means focus left the surface.
     case focusChanged(id: String?)
     case textChanged(id: String, value: String)
     case submit(id: String)
     case adjust(id: String, direction: Adjustment)
     case drag(id: String, value: SiloDrag)
+}
+
+/// An optional request from the application to its keyboard host.
+public enum SiloEventResult: Equatable, Sendable {
+    case none
+    /// Move to an ID in the resulting layout, or release focus with nil.
+    case focus(String?)
 }
 
 /// One update of a captured viewport drag, in logical scene points.

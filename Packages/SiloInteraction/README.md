@@ -19,10 +19,10 @@
 | Событие | Кто отправляет | Что получает приложение |
 |---|---|---|
 | `activate(id:)` | Кнопка, в том числе через accessibility | ID команды |
-| `focusChanged(id:)` | Хост после изменения фокуса поля | ID текущего поля или `nil` |
+| `focusChanged(id:)` | Хост после изменения клавиатурного фокуса | ID кнопки, поля или списка. При выходе — `nil` |
 | `textChanged(id:value:)` | Редактор текста | Новое значение поля целиком |
 | `submit(id:)` | Системная клавиатура | ID подтверждённого поля |
-| `adjust(id:direction:)` | Действие accessibility для списка | Один шаг `increment` или `decrement` |
+| `adjust(id:direction:)` | Стрелки или действие accessibility для списка | Один шаг `increment` или `decrement` |
 | `drag(id:value:)` | Распознанный жест | Фаза, видимый прямоугольник, начало и смещение в pt |
 
 ID стабилен для одной команды и уникален в пределах текущей компоновки. Префикс `identifierPrefix` меняет только `accessibilityIdentifier`. ID в событии остаётся прежним. Смысл команды, значение поля, единицы прокрутки и переходы между экранами определяет приложение.
@@ -50,18 +50,23 @@ struct SearchPanel: View {
             }
         }
         ZStack(alignment: .topLeading) {
-            SiloSurface(scene: layout.scene)
+            SiloSurface(scene: layout.scene(focusedOn: focus))
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
-            SiloInteractionLayer(targets: layout.targets, focus: $focus,
-                                 submitLabel: .search, text: { _ in query }) { event in
-                switch event {
-                case .activate("find"): focus = "query"
-                case .textChanged("query", let value): query = value
-                case .submit("query"): focus = nil
-                default: break
+            SiloInteractionLayer(
+                targets: layout.targets, focus: $focus,
+                submitLabel: .search, text: { _ in query },
+                handleEvent: { event in
+                    switch event {
+                    case .activate("find"): return .focus("query")
+                    case .textChanged("query", let value): query = value
+                    case .submit("query"): return .focus(nil)
+                    default: break
+                    }
+                    return .none
                 }
-            }
+            )
+            .focusEffectDisabled()
         }
         .frame(width: layout.scene.size.width, height: layout.scene.size.height)
     }
@@ -71,6 +76,23 @@ struct SearchPanel: View {
 Для Metal замените `SiloSurface` на `SiloMetalSurface` из `SiloZeroKit`. При масштабировании применяйте преобразование ко всему `ZStack`. Для каждой поверхности выделите свой `@FocusState`. Когда полей несколько, возвращайте значение по переданному ID в `text`. Для списка передайте в `scrollValue` доступное описание видимого диапазона.
 
 В [Judicial](../../Demo/SiloDemo/pages/judicial/ui/JudicialPage.swift) запрос фокуса и факт его получения разделены. Кнопка поиска возвращает эффект `.focus("query")`. Хост записывает его в `@FocusState`, а меню закрывается при получении `.focusChanged("query")`. Фокус клавиатуры и фокус VoiceOver независимы.
+
+## Клавиатура и фокус
+
+`SiloInteractionMap.focusTarget(from:moving:)` следует порядку объявления видимых целей, включая частично обрезанные строки и прокручиваемые области. Из `nil` направление `.forward` выбирает первую цель, `.backward` — последнюю. Для исчезнувшего ID, пустой поверхности и при выходе за край результат равен `nil`.
+
+| Клавиша | Действие в активной поверхности |
+|---|---|
+| Tab / Shift+Tab | Следующая или предыдущая цель. На границе управление возвращается системе |
+| Пробел / Return | Активировать кнопку. В текстовом поле работают системный ввод и подтверждение |
+| ↓ / ↑ | Сдвинуть список с фокусом на один шаг |
+| Клавиши из `shortcuts` | Активировать видимую кнопку по ID. В Judicial цифры работают на экране ввода кода |
+
+Вход на поверхность со стороны другого контрола определяет система. Внутри поверхности `SiloInteractionLayer` обрабатывает нажатия без Command, Control и Option. Одноклавишные команды приложения не перехватывают ввод в поле.
+
+Обработчик `handleEvent` возвращает `SiloEventResult`. Вариант `.none` оставляет фокус на месте, `.focus(id)` запрашивает цель в новой компоновке, `.focus(nil)` снимает фокус. Для простого наблюдения остаётся `onEvent` без возвращаемого значения. При выходе из редактора и смене экрана адаптер дожидается освобождения фокуса SwiftUI и проверяет, что новая цель существует. Промежуточный сброс при передаче фокуса остаётся внутри адаптера.
+
+`layout.scene(focusedOn:)` добавляет янтарные уголки в пределах видимой части цели. Геометрия и hit testing остаются прежними. При использовании этого индикатора можно отключить стандартную подсветку через `.focusEffectDisabled()`. Для экранов с динамическим составом кнопок стройте сцену по последнему `focusChanged`, как в [JudicialInteraction](../../Demo/SiloDemo/pages/judicial/model/JudicialInteraction.swift).
 
 ## Выбор цели без SwiftUI
 
@@ -89,6 +111,8 @@ let layout = SiloLayout(size: CGSize(width: 200, height: 88)) {
     }
 }
 let map = SiloInteractionMap(targets: layout.targets)
+precondition(map.focusTarget(from: nil, moving: .forward)?.id == "a")
+precondition(map.focusTarget(from: "a", moving: .forward)?.id == "b")
 let point = CGPoint(x: 20, y: 60)
 let row = map.hitTest(point, for: .control)
 precondition(row?.id == "b")
@@ -105,4 +129,4 @@ precondition(map.hitTest(point, for: .scroll)?.id == "records")
 3. При обновлении разметки вызывайте `reconcile(in:)`. Исчезновение цели, смена роли, родителя или видимого прямоугольника дают один `cancelled`. До завершения жеста другой список его не получит.
 4. При отпускании вызовите `ended(translation:in:)` с последним смещением, при системной отмене — `cancel()`. Обработчик страницы решает, как завершить прокрутку. [JudicialInteraction](../../Demo/SiloDemo/pages/judicial/model/JudicialInteraction.swift) выравнивает позицию по ближайшей строке.
 
-`SiloInteractionLayer` выполняет эти шаги для одного жеста прокрутки. Первая версия поддерживает кнопки, однострочные поля и вертикальные списки. Инерция, обход полей с аппаратной клавиатуры и озвучивание статического содержимого сцены пока остаются за пределами адаптера.
+`SiloInteractionLayer` выполняет эти шаги для одного жеста прокрутки. Первая версия поддерживает кнопки, однострочные поля и вертикальные списки. Инерция и озвучивание статического содержимого сцены пока остаются за пределами адаптера.

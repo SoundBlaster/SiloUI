@@ -4,6 +4,7 @@ import SiloComponents
 /// The visible targets for a single layout. No scene, renderer or closures are retained.
 public struct SiloInteractionMap: Sendable {
     public enum Intent: Sendable { case control, scroll }
+    public enum FocusDirection: Sendable { case forward, backward }
 
     public let targets: [SiloLayout.Target]
     /// Ambiguous identifiers are excluded from both hit testing and native input.
@@ -46,8 +47,17 @@ public struct SiloInteractionMap: Sendable {
         contains(id, role: .button) ? .activate(id: id) : nil
     }
 
+    /// Follows layout order. A nil origin enters the surface. A nil result lets the host
+    /// continue outside this surface, including when the old target no longer exists.
+    public func focusTarget(from id: String?, moving direction: FocusDirection) -> SiloLayout.Target? {
+        guard let id else { return direction == .forward ? targets.first : targets.last }
+        guard let index = targets.firstIndex(where: { $0.id == id }) else { return nil }
+        let next = index + (direction == .forward ? 1 : -1)
+        return targets.indices.contains(next) ? targets[next] : nil
+    }
+
     public func focusChange(to id: String?) -> SiloEvent? {
-        if let id, !contains(id, role: .textField) { return nil }
+        if let id, !targets.contains(where: { $0.id == id }) { return nil }
         return .focusChanged(id: id)
     }
 

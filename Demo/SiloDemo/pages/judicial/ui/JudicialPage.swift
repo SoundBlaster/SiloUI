@@ -39,7 +39,7 @@ struct JudicialPage: View {
     var body: some View {
         GeometryReader { proxy in
             let width = min(max(proxy.size.width - 30, 1), 600)
-            let layout = JudicialScene(directory: directory, log: interaction.log, editing: focus == "query",
+            let layout = JudicialScene(directory: directory, log: interaction.log, focus: interaction.focusedID,
                                        portrait: RecordPortrait.mara, width: max(RecordLayout.size.width, width)).layout
             let size = layout.scene.size
             let scale = width / size.width
@@ -91,18 +91,23 @@ struct JudicialPage: View {
         }
     }
 
+    private var shortcuts: [KeyEquivalent: String] {
+        guard case .keypad = directory.page else { return [:] }
+        return Dictionary(uniqueKeysWithValues: "0123456789".map { (KeyEquivalent($0), "key.\($0)") })
+    }
+
     private func surface(_ layout: SiloLayout) -> some View {
         ZStack(alignment: .topLeading) {
-            SiloMetalSurface(scene: layout.scene, glow: glow, typography: .condensed,
+            SiloMetalSurface(scene: layout.scene(focusedOn: interaction.focusedID), glow: glow, typography: .condensed,
                              motion: effects.mode, lines: effects.lines, traceScope: traceScope, probe: probe)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
             SiloInteractionLayer(
                 targets: layout.targets, focus: $focus, identifierPrefix: "judicial.", submitLabel: .search,
-                text: { _ in directory.query }, scrollValue: interaction.scrollValue
-            ) { event in
-                if case let .focus(id) = interaction.handle(event) { focus = id }
-            }
+                text: { _ in directory.query }, scrollValue: interaction.scrollValue, shortcuts: shortcuts,
+                handleEvent: { interaction.handle($0) }
+            )
+            .focusEffectDisabled()
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(screenLabel)

@@ -287,6 +287,78 @@ extension SiloDemoUITests {
     }
 
     @MainActor
+    func testJudicialKeyboard() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["--judicial"]
+        app.launch()
+        func button(_ id: String) -> XCUIElement { app.buttons["judicial." + id] }
+        let field = app.textFields["judicial.query"]
+        XCTAssertTrue(button("find").waitForExistence(timeout: 6))
+        app.typeKey(.tab, modifierFlags: [])
+        capture("Keyboard entry")
+        XCTAssertTrue(button("clear").waitForExistence(timeout: 3))
+        app.typeKey(.tab, modifierFlags: [])
+        capture("Keyboard clear")
+        XCTAssertTrue(button("clear").exists)
+        app.typeKey(.tab, modifierFlags: .shift)
+        field.typeText("ellis")
+        app.typeKey(.tab, modifierFlags: [])
+        app.typeKey(.tab, modifierFlags: [])
+        capture("Keyboard levels")
+        XCTAssertEqual(field.value as? String, "ellis")
+        app.typeKey(.space, modifierFlags: [])
+        capture("Keyboard menu")
+        XCTAssertTrue(button("option.1").waitForExistence(timeout: 3))
+        app.typeKey(.tab, modifierFlags: [])
+        capture("Keyboard option")
+        // A newline synthesizes the hardware Return key on iOS.
+        app.typeKey("\n", modifierFlags: [])
+        capture("Keyboard chosen")
+        XCTAssertFalse(button("option.1").exists)
+        XCTAssertTrue(button("reset").exists)
+        app.typeKey(.space, modifierFlags: [])
+        XCTAssertTrue(button("option.1").exists)
+        // From the selected second band, pass the two remaining choices to CLOSE.
+        for _ in 0..<3 { app.typeKey(.tab, modifierFlags: []) }
+        app.typeKey(.space, modifierFlags: [])
+        XCTAssertFalse(button("option.1").exists)
+    }
+
+    @MainActor
+    func testJudicialKeyboardDossier() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["--judicial"]
+        app.launch()
+        func button(_ id: String) -> XCUIElement { app.buttons["judicial." + id] }
+        XCTAssertTrue(button("find").waitForExistence(timeout: 6))
+        // Search, clear, level, order, first visible record.
+        for _ in 0..<5 { app.typeKey(.tab, modifierFlags: []) }
+        capture("Keyboard record")
+        app.typeKey(.space, modifierFlags: [])
+        XCTAssertTrue(button("key.1").waitForExistence(timeout: 3))
+        capture("Keyboard keypad")
+        for digit in "142061" { app.typeKey(String(digit), modifierFlags: []) }
+        XCTAssertTrue(button("close").waitForExistence(timeout: 3))
+        let log = app.descendants(matching: .any)["judicial.log"]
+        app.typeKey(.downArrow, modifierFlags: [])
+        verifyValue("02–07 / 20", on: log)
+        capture("Keyboard log")
+        app.typeKey(.upArrow, modifierFlags: [])
+        verifyValue("01–06 / 20", on: log)
+        app.typeKey(.tab, modifierFlags: []) // CLOSE FILE
+        app.typeKey(.space, modifierFlags: [])
+        XCTAssertTrue(button("file.42-061").waitForExistence(timeout: 3))
+        capture("Keyboard restored")
+        app.typeKey(.space, modifierFlags: [])
+        XCTAssertTrue(button("key.1").waitForExistence(timeout: 3))
+        app.typeKey(.tab, modifierFlags: .shift) // RESULTS
+        app.typeKey(.space, modifierFlags: [])
+        XCTAssertTrue(button("file.42-061").waitForExistence(timeout: 3))
+    }
+
+    @MainActor
     func testJudicialSearchFocus() {
         continueAfterFailure = false
         let app = XCUIApplication()
