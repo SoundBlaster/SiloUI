@@ -28,7 +28,7 @@ func searchPanel(width: CGFloat, query: String) -> SiloLayout {
 
 При ширине панели 360 pt поле занимает 290 pt, кнопка поиска — 48 pt, фильтры — по 168 pt. При ширине 600 pt поле занимает 530 pt, кнопка сохраняет ширину, а фильтры вырастают до 288 pt каждый.
 
-Передайте `layout.scene` в Canvas или Metal. В `layout.targets` находятся идентификаторы, подписи, роли и видимые прямоугольники в координатах сцены. События, системный ввод, фокус и accessibility обрабатывает приложение. Рабочий пример есть в [JudicialPage](../../Demo/SiloDemo/pages/judicial/ui/JudicialPage.swift).
+Передайте `layout.scene` в Canvas или Metal. В `layout.targets` находятся идентификаторы, подписи, роли и видимые прямоугольники в координатах сцены. `scrollContainerID` указывает на ближайшую область, которую можно прокрутить. Для обработки ввода используйте [SiloInteraction и адаптер SiloSwiftUI](../SiloInteraction/README.md). Рабочий пример есть в [JudicialPage](../../Demo/SiloDemo/pages/judicial/ui/JudicialPage.swift).
 
 ## Как рассчитываются размеры
 

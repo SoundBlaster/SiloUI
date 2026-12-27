@@ -1,6 +1,6 @@
 # SiloUI
 
-**0.2.0** · [Состояние CI](https://github.com/SoundBlaster/SiloUI/actions/workflows/ci.yml)
+Последний релиз [0.2.0](https://github.com/SoundBlaster/SiloUI/releases/tag/v0.2.0) · В разработке [0.3 · Взаимодействие](Packages/SiloInteraction/README.md) · [Состояние CI](https://github.com/SoundBlaster/SiloUI/actions/workflows/ci.yml)
 
 Библиотека векторного интерфейса для iOS и демо на FSD-iOS. Графические пакеты подключаются через SwiftPM. В демо четыре вкладки — интерактивный каталог Judicial, сравнение карточек Record, уведомление Mail и исследование эффектов Pilot.
 
@@ -56,6 +56,7 @@
 | [SiloZeroKit](Packages/SiloZeroKit) | Metal-поверхность, компоновка глифов, текстуры и ореол |
 | [SiloPhosphor](Packages/SiloPhosphor) | Выборочное послесвечение, возбуждение и проход луча |
 | [SiloComponents](Packages/SiloComponents) | Стеки, выравнивание, отступы, панели, текст, кнопки, поля, прогресс и прокрутка |
+| [SiloInteraction](Packages/SiloInteraction) | Модель событий и hit testing. В том же пакете доступен адаптер `SiloSwiftUI` для нативного ввода |
 | [JudicialFeature](Demo/LocalPackages/JudicialFeature) | Каталог, поиск, сортировка и переходы между экранами |
 | [CitizenRecordFeature](Demo/LocalPackages/CitizenRecordFeature) | Карточка, журнал и общая позиция прокрутки |
 | [MessagePreviewFeature](Demo/LocalPackages/MessagePreviewFeature) | Содержимое уведомления, фазы и управление воспроизведением |
@@ -92,11 +93,15 @@ struct StatusPanel: View {
 }
 ```
 
-Для обработки ввода используйте `layout.targets`. В [JudicialPage](Demo/SiloDemo/pages/judicial/ui/JudicialPage.swift) одна геометрия управляет отображением, кнопками, полем ввода и жестами. В [руководстве SiloComponents](Packages/SiloComponents/README.md) разобраны размеры, совместимость с `CGRect` и прокрутка.
+В [руководстве SiloComponents](Packages/SiloComponents/README.md) разобраны размеры, совместимость с `CGRect` и прокрутка.
+
+## Взаимодействие · 0.3
+
+Передайте `layout.scene` выбранному renderer, а `layout.targets` в `SiloInteractionLayer` из продукта `SiloSwiftUI`. В [JudicialPage](Demo/SiloDemo/pages/judicial/ui/JudicialPage.swift) нажатие открывает запись, а движение по той же строке прокручивает список. Страница получает `SiloEvent` и решает, как изменить данные и фокус. [Публичный API и примеры с Canvas и без SwiftUI](Packages/SiloInteraction/README.md).
 
 ## Проверка
 
-[SiloUI CI](.github/workflows/ci.yml) запускается при push в `main`, в pull request к `main` и вручную. На macOS он выполняет FSD lint, тесты семи пакетов и оба тестовых target схемы `SiloDemo`. При сбое iOS-тестов отчёт Xcode с доступными снимками хранится в артефакте `SiloDemo-xcresult` пять дней. Замеры производительности проводятся отдельно на физическом устройстве.
+[SiloUI CI](.github/workflows/ci.yml) запускается при push в `main`, в pull request к `main` и вручную. На macOS он выполняет FSD lint, тесты восьми пакетов и оба тестовых target схемы `SiloDemo`. При сбое iOS-тестов отчёт Xcode с доступными снимками хранится в артефакте `SiloDemo-xcresult` пять дней. Замеры производительности проводятся отдельно на физическом устройстве.
 
 - В Xcode запустите **Product → Test** для схемы `SiloDemo` на симуляторе со стандартными настройками движения. UI-тест сохраняет снимки фаз в отчёте.
 - Тесты пакетов запускаются из корня через SwiftPM, например `swift test --package-path Packages/SiloPhosphor`. Пакет `SiloZeroKit` проверяется в тестах iOS-приложения.

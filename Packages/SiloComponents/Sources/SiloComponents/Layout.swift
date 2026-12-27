@@ -14,6 +14,8 @@ public struct SiloLayout: Sendable {
         public let label: String
         public let frame: CGRect
         public let role: Role
+        /// The nearest scrolling viewport containing the target, if any.
+        public let scrollContainerID: String?
     }
 
     public init(size: CGSize, @SiloBuilder content: () -> [any SiloComponent]) {
@@ -31,9 +33,14 @@ public struct SiloLayout: Sendable {
     }
 
     public mutating func register(_ id: String, label: String, in frame: CGRect, role: Target.Role) {
+        register(id, label: label, in: frame, role: role, scrollContainerID: nil)
+    }
+
+    private mutating func register(_ id: String, label: String, in frame: CGRect, role: Target.Role,
+                                   scrollContainerID: String?) {
         let visible = frame.intersection(bounds)
         guard !visible.isEmpty else { return }
-        targets.append(Target(id: id, label: label, frame: visible, role: role))
+        targets.append(Target(id: id, label: label, frame: visible, role: role, scrollContainerID: scrollContainerID))
     }
 
     /// Renders a child in local coordinates and clips its drawing and targets together.
@@ -43,11 +50,13 @@ public struct SiloLayout: Sendable {
         append(result, at: frame.origin, clippedTo: frame)
     }
 
-    mutating func append(_ child: SiloLayout, at point: CGPoint, clippedTo rect: CGRect, preservingTraces: Bool = true) {
+    mutating func append(_ child: SiloLayout, at point: CGPoint, clippedTo rect: CGRect,
+                         preservingTraces: Bool = true, scrollContainerID: String? = nil) {
         scene.append(child.scene, at: point, clippedTo: rect, preservingTraces: preservingTraces)
         for target in child.targets {
             let bounds = target.frame.offsetBy(dx: point.x, dy: point.y).intersection(rect)
-            register(target.id, label: target.label, in: bounds, role: target.role)
+            register(target.id, label: target.label, in: bounds, role: target.role,
+                     scrollContainerID: target.scrollContainerID ?? scrollContainerID)
         }
     }
 }
@@ -138,7 +147,7 @@ public struct SiloScrollView: SiloComponent {
         let child = SiloLayout(size: CGSize(width: frame.width, height: contentHeight), content: { content })
         // A moving viewport must never leave trails, even with outlined controls inside.
         layout.append(child, at: CGPoint(x: frame.minX, y: frame.minY - offset), clippedTo: frame,
-                      preservingTraces: false)
+                      preservingTraces: false, scrollContainerID: contentHeight > frame.height ? id : nil)
         guard contentHeight > frame.height else { return }
         layout.register(id, label: title, in: frame, role: .scroll)
         let track = CGRect(x: frame.maxX - 6, y: frame.minY, width: 5, height: frame.height)

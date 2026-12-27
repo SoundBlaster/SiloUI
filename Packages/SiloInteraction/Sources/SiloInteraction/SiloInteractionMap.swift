@@ -1,0 +1,69 @@
+import Foundation
+import SiloComponents
+
+/// The visible targets for a single layout. No scene, renderer or closures are retained.
+public struct SiloInteractionMap: Sendable {
+    public enum Intent: Sendable { case control, scroll }
+
+    public let targets: [SiloLayout.Target]
+    /// Ambiguous identifiers are excluded from both hit testing and native input.
+    public let duplicateIDs: Set<String>
+
+    public init(targets: [SiloLayout.Target]) {
+        var seen = Set<String>()
+        var duplicates = Set<String>()
+        for target in targets where !seen.insert(target.id).inserted { duplicates.insert(target.id) }
+        self.duplicateIDs = duplicates
+        // SiloLayout appends each viewport after its children. Omit an ambiguous
+        // or missing viewport's subtree from both native controls and hit tests.
+        var containers = Set<String>()
+        self.targets = targets.reversed().filter { target in
+            guard !duplicates.contains(target.id) else { return false }
+            if let parent = target.scrollContainerID, !containers.contains(parent) { return false }
+            if target.role == .scroll { containers.insert(target.id) }
+            return true
+        }.reversed()
+    }
+
+    /// Hit-tests a point after the host has converted it to scene coordinates.
+    /// A row handles activation. Its nearest scrolling ancestor handles drags.
+    public func hitTest(_ point: CGPoint, for intent: Intent) -> SiloLayout.Target? {
+        guard point.x.isFinite, point.y.isFinite else { return nil }
+        var viewport: SiloLayout.Target?
+        // A viewport is registered after its contents. Descend only into the frontmost subtree.
+        for target in targets.reversed() where target.scrollContainerID == viewport?.id && target.frame.contains(point) {
+            if target.role == .scroll {
+                viewport = target
+            } else {
+                return intent == .control ? target : viewport
+            }
+        }
+        return intent == .scroll ? viewport : nil
+    }
+
+    /// Native controls and coordinate-driven hosts resolve to the same action.
+    public func activation(of id: String) -> SiloEvent? {
+        contains(id, role: .button) ? .activate(id: id) : nil
+    }
+
+    public func focusChange(to id: String?) -> SiloEvent? {
+        if let id, !contains(id, role: .textField) { return nil }
+        return .focusChanged(id: id)
+    }
+
+    public func textChange(_ value: String, in id: String) -> SiloEvent? {
+        contains(id, role: .textField) ? .textChanged(id: id, value: value) : nil
+    }
+
+    public func submission(of id: String) -> SiloEvent? {
+        contains(id, role: .textField) ? .submit(id: id) : nil
+    }
+
+    public func adjustment(_ direction: SiloEvent.Adjustment, of id: String) -> SiloEvent? {
+        contains(id, role: .scroll) ? .adjust(id: id, direction: direction) : nil
+    }
+
+    private func contains(_ id: String, role: SiloLayout.Target.Role) -> Bool {
+        targets.contains { $0.id == id && $0.role == role }
+    }
+}
