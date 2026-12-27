@@ -47,6 +47,7 @@
 		AD8C402D037562A250425CEA /* SiloInteraction in Frameworks */ = {isa = PBXBuildFile; productRef = F8B0062DFABE641952CE57D5 /* SiloInteraction */; };
 		B164DA317A0E529739EC9BA3 /* MetalPilotPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 470C033827FB1FC8C2DCEFFE /* MetalPilotPage.swift */; };
 		B60104D34378B3862763459E /* JudicialScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53CE245ACDBE6E1B49A508D4 /* JudicialScene.swift */; };
+		B720701A65DC829B1570DD5A /* JudicialIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33F39BB2BB69A46A9C1FCC31 /* JudicialIndex.swift */; };
 		BD91212DBB78D677E8284362 /* ComparisonTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F1EC63D2FA3DB447FBBA2AC /* ComparisonTests.swift */; };
 		BEF26ADA59B4B6F02AE96703 /* DirectoryRecords.swift in Sources */ = {isa = PBXBuildFile; fileRef = F75B63CB21DBDC16E4D1C1FF /* DirectoryRecords.swift */; };
 		C49B05D72F7D6BA79B76AD77 /* SiloInteraction in Frameworks */ = {isa = PBXBuildFile; productRef = 9C2C2A34D0000EF343CEBC60 /* SiloInteraction */; };
@@ -83,6 +84,7 @@
 		15AB681A8772A5A90BB8D660 /* DisplayControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayControls.swift; sourceTree = "<group>"; };
 		20BF1D22498087D025CC371A /* RecordPortrait.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordPortrait.swift; sourceTree = "<group>"; };
 		33CAC3055322880520F52EA8 /* ComparisonModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComparisonModel.swift; sourceTree = "<group>"; };
+		33F39BB2BB69A46A9C1FCC31 /* JudicialIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JudicialIndex.swift; sourceTree = "<group>"; };
 		34460C9BCEFF0FE393508308 /* JudicialLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JudicialLayoutTests.swift; sourceTree = "<group>"; };
 		373A671234898DAB74E569FA /* SiloComponents */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SiloComponents; path = ../Packages/SiloComponents; sourceTree = SOURCE_ROOT; };
 		3F1EC63D2FA3DB447FBBA2AC /* ComparisonTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComparisonTests.swift; sourceTree = "<group>"; };
@@ -415,6 +417,7 @@
 		E46D6C4EC911E1C74650C6DC /* model */ = {
 			isa = PBXGroup;
 			children = (
+				33F39BB2BB69A46A9C1FCC31 /* JudicialIndex.swift */,
 				E37E1BD0EA097593E3B6926D /* JudicialInteraction.swift */,
 				5B9CC0046C6020A1A3450F33 /* JudicialRecord.swift */,
 				53CE245ACDBE6E1B49A508D4 /* JudicialScene.swift */,
@@ -593,6 +596,7 @@
 				27CFEC9A5EE136275B31EC41 /* DemoRoot.swift in Sources */,
 				BEF26ADA59B4B6F02AE96703 /* DirectoryRecords.swift in Sources */,
 				05F3B602B8365A37A2F25F8A /* DisplayControls.swift in Sources */,
+				B720701A65DC829B1570DD5A /* JudicialIndex.swift in Sources */,
 				4F20C2A792A25A2E0AA6B029 /* JudicialInteraction.swift in Sources */,
 				685B295F7C36FF7805BC64D2 /* JudicialPage.swift in Sources */,
 				2BBF5513A3A08F0672916111 /* JudicialRecord.swift in Sources */,
@@ -769,6 +773,7 @@
 				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ru.egormerkushev.SiloUI.Demo;
 				SDKROOT = iphoneos;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
@@ -792,6 +797,7 @@
 				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ru.egormerkushev.SiloUI.Demo;
 				SDKROOT = iphoneos;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;

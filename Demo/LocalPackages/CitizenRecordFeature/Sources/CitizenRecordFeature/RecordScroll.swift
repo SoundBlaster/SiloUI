@@ -8,13 +8,14 @@ public struct RecordScroll: Equatable, Sendable {
     public let count: Int
     public private(set) var density: Density
     public private(set) var position: Double = 0
+    public private(set) var capacity: Int
 
     public init(count: Int, density: Density = .compact) {
         self.count = max(0, count)
         self.density = density
+        self.capacity = density.rawValue
     }
 
-    public var capacity: Int { density.rawValue }
     public var limit: Double { Double(max(0, count - capacity)) }
     public var visible: Range<Int> {
         Int(position)..<min(count, Int(position.rounded(.up)) + capacity)
@@ -35,6 +36,12 @@ public struct RecordScroll: Equatable, Sendable {
 
     public mutating func setDensity(_ density: Density) {
         self.density = density
+        setCapacity(density.rawValue)
+    }
+
+    /// A resizable viewport can fit more rows at the same typographic density.
+    public mutating func setCapacity(_ rows: Int) {
+        capacity = max(1, rows)
         move(to: position)
     }
 }

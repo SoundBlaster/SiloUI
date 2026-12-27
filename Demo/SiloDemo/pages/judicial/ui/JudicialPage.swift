@@ -10,6 +10,7 @@ struct JudicialPage: View {
     @Environment(\.siloEffects) private var effects
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var interaction: JudicialInteraction
     @State private var scrollLink: CADisplayLink?
     @FocusState private var focus: String?
@@ -42,21 +43,20 @@ struct JudicialPage: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let width = min(max(proxy.size.width - 30, 1), 600)
+            let viewport = JudicialScene.Viewport(window: proxy.size, compactHeight: verticalSizeClass == .compact)
             let layout = JudicialScene(directory: directory, log: interaction.log, focus: interaction.focusedID,
-                                       portrait: RecordPortrait.mara, width: max(RecordLayout.size.width, width)).layout
-            let size = layout.scene.size
-            let scale = width / size.width
+                                       portrait: RecordPortrait.mara, width: viewport.width, height: viewport.height).layout
             ScrollView {
-                surface(layout)
-                    .frame(width: size.width, height: size.height)
-                    .scaleEffect(scale, anchor: .topLeading)
-                    .frame(width: width, height: size.height * scale, alignment: .topLeading)
+                surface(layout, scale: viewport.scale)
+                    .frame(width: viewport.width * viewport.scale, height: viewport.height * viewport.scale)
                     .frame(maxWidth: .infinity, minHeight: max(0, proxy.size.height - 16), alignment: .top)
                     .padding(.vertical, 8)
             }
             .scrollBounceBehavior(.basedOnSize)
-            .onChange(of: size) { interaction.stopScrolling() }
+            .onChange(of: viewport, initial: true) {
+                interaction.stopScrolling()
+                interaction.fit(height: viewport.height)
+            }
         }
         .onChange(of: interaction.deceleration) { updateScrollLink() }
         .onChange(of: allowsInertia) { if !allowsInertia { interaction.stopScrolling() } }
@@ -121,7 +121,7 @@ struct JudicialPage: View {
         return Dictionary(uniqueKeysWithValues: "0123456789".map { (KeyEquivalent($0), "key.\($0)") })
     }
 
-    private func surface(_ layout: SiloLayout) -> some View {
+    private func surface(_ layout: SiloLayout, scale: CGFloat) -> some View {
         ZStack(alignment: .topLeading) {
             SiloMetalSurface(scene: layout.scene(focusedOn: interaction.focusedID, pressed: interaction.pressedID),
                              glow: glow, typography: .condensed,
@@ -134,6 +134,8 @@ struct JudicialPage: View {
                 deceleratingID: interaction.deceleration?.id, shortcuts: shortcuts,
                 handleEvent: { interaction.handle($0, allowsInertia: allowsInertia) }
             )
+            .frame(width: layout.scene.size.width, height: layout.scene.size.height)
+            .scaleEffect(scale, anchor: .topLeading)
             .focusEffectDisabled()
         }
         .accessibilityElement(children: .contain)

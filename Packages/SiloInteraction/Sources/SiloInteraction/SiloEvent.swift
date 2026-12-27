@@ -27,8 +27,11 @@ public enum SiloEventResult: Equatable, Sendable {
 /// One update of a captured viewport drag, in logical scene points.
 public struct SiloDrag: Equatable, Sendable {
     public enum Phase: Sendable { case began, changed, ended, cancelled }
+    /// A scroll gesture moves content even when the pointer is over a scrollbar.
+    public enum Source: Sendable { case direct, indirectScroll }
 
     public let phase: Phase
+    public let source: Source
     public let frame: CGRect
     public let start: CGPoint
     /// Total displacement from the same starting point, including on the first sample.

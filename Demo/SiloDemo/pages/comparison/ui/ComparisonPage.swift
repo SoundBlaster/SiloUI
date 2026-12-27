@@ -33,7 +33,7 @@ struct ComparisonPage: View {
                     }
                     PlaybackControls(model: model, compact: compact)
                 }
-                .frame(maxWidth: wide ? 1000 : 490)
+                .frame(maxWidth: wide ? .infinity : 490)
                 .frame(maxWidth: .infinity, minHeight: max(0, proxy.size.height - 2 * padding))
                 .padding(.horizontal, 19)
                 .padding(.vertical, padding)

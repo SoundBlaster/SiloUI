@@ -17,8 +17,10 @@ public struct SiloInteractionLayer: View {
 
     @Environment(\.scenePhase) private var scenePhase
     @State private var drag = SiloDragSession()
+    @State private var pointerScroll = SiloDragSession(source: .indirectScroll)
     @GestureState private var recognizingDrag = false
     @State private var pendingFocus: String?
+    @State private var keyboardVisible = false
     @State private var press = SiloPressSession()
     @GestureState private var contact = Contact.idle
     private static let dragDistance: CGFloat = 6
@@ -89,7 +91,49 @@ public struct SiloInteractionLayer: View {
         }
         .onKeyPress(keys: Set([.tab, .return, .space, .upArrow, .downArrow]).union(shortcuts.keys),
                     phases: .down, action: handleKey)
-        .onChange(of: focus.wrappedValue) { _, id in
+        #if os(iOS)
+        .siloPointerScroll(accepts: { map.hitTest($0, for: .scroll) != nil }) { phase, start, translation in
+            switch phase {
+            case .began, .changed:
+                send(pointerScroll.changed(from: start, translation: translation, in: map))
+            case .ended:
+                send(pointerScroll.ended(translation: translation, in: map))
+            case .cancelled:
+                send(pointerScroll.cancel())
+            }
+        }
+        // Designed for iPad can insert a literal Tab before onKeyPress runs.
+        // Bind the shortcut only while this editor has a destination inside the surface.
+        .background {
+            if ProcessInfo.processInfo.isiOSAppOnMac,
+               let id = focus.wrappedValue, map.targets.contains(where: { $0.id == id && $0.role == .textField }),
+               let next = map.focusTarget(from: id, moving: .forward) {
+                Button(action: { transferFocus(to: next.id) }) { EmptyView() }
+                    .keyboardShortcut(.tab, modifiers: [])
+                    .accessibilityHidden(true)
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            keyboardVisible = true
+        }
+        // iPadOS can dismiss the accessory bar and keyboard separately. A second
+        // willHide after didHide means the editor is still resigning focus.
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            keyboardVisible = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidHideNotification)) { _ in
+            keyboardVisible = false
+            guard focus.wrappedValue == nil, let next = pendingFocus else { return }
+            pendingFocus = nil
+            if scenePhase == .active, map.focusChange(to: next) != nil { focus.wrappedValue = next }
+            else { send(.focusChanged(id: nil)) }
+        }
+        #endif
+        .onChange(of: focus.wrappedValue) { previous, id in
+            // iPadOS can reset focus during keyboard dismissal. Complete this transfer
+            // once the keyboard leaves, keeping the next target in the layout.
+            if id == nil, pendingFocus != nil, keyboardVisible,
+               map.targets.contains(where: { $0.id == previous && $0.role == .textField }) { return }
             let next = pendingFocus
             pendingFocus = nil
             if id == nil, let next, map.focusChange(to: next) != nil {
@@ -103,6 +147,7 @@ public struct SiloInteractionLayer: View {
             if let id = focus.wrappedValue, map.focusChange(to: id) == nil { focus.wrappedValue = nil }
             send(press.reconcile(in: map))
             send(drag.reconcile(in: map))
+            send(pointerScroll.reconcile(in: map))
         }
         // SwiftUI resets GestureState on cancellation, even when onEnded is skipped.
         .onChange(of: recognizingDrag) { if !recognizingDrag { send(drag.cancel()) } }
@@ -110,12 +155,15 @@ public struct SiloInteractionLayer: View {
             if scenePhase != .active {
                 send(press.end())
                 send(drag.cancel())
+                send(pointerScroll.cancel())
             }
         }
         .onDisappear {
             pendingFocus = nil
+            keyboardVisible = false
             send(press.end())
             send(drag.cancel())
+            send(pointerScroll.cancel())
             if focus.wrappedValue != nil { _ = handleEvent(.focusChanged(id: nil)) }
             focus.wrappedValue = nil
         }

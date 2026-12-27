@@ -63,6 +63,35 @@ private func map(for state: JudicialInteraction) -> SiloInteractionMap {
 }
 
 @MainActor
+@Test(arguments: ["records", "log"])
+func judicialPointerScrollMovesContentEvenOverTheTrack(id: String) throws {
+    var state = JudicialInteraction(citizens: AppDependencies.bootstrap().citizens)
+    if id == "log" {
+        state.handle(.activate(id: "file.42-061"))
+        for digit in Directory.demoCode { state.handle(.activate(id: "key.\(digit)")) }
+    }
+    let frame = try #require(map(for: state).targets.first { $0.id == id }?.frame)
+    let rowHeight = id == "log" ? frame.height / CGFloat(state.log.capacity) : JudicialScene.rowHeight
+    let start = CGPoint(x: frame.maxX - 4, y: frame.minY + 1)
+    var session = SiloDragSession(source: .indirectScroll)
+    func scroll(by rows: CGFloat) throws {
+        // The very first delta can already move past the top of the viewport.
+        let offset = CGSize(width: 0, height: -rows * rowHeight)
+        let first = session.changed(from: start, translation: offset, in: map(for: state))
+        state.handle(try #require(first))
+        let last = session.ended(translation: offset, in: map(for: state))
+        state.handle(try #require(last))
+    }
+    try scroll(by: 3)
+    #expect(state.directory.position == (id == "records" ? 3 : 0))
+    #expect(state.log.position == (id == "log" ? 3 : 0))
+    try scroll(by: -5)
+    #expect(state.directory.position == 0)
+    #expect(state.log.position == 0)
+    #expect(state.deceleration == nil)
+}
+
+@MainActor
 @Test func judicialRetainsTheSearchActionAcrossAnEmptyFieldHandoff() throws {
     var state = JudicialInteraction(citizens: AppDependencies.bootstrap().citizens)
     let initial = map(for: state)
@@ -180,13 +209,18 @@ private func flick(_ state: inout JudicialInteraction, id: String = "records",
     try flick(&state, id: "log")
     let active = try #require(state.deceleration)
     #expect(active.id == "log")
-    #expect(active.motion.destination == 12)
+    let frame = try #require(map(for: state).targets.first { $0.id == "log" }?.frame)
+    let rowHeight = frame.height / CGFloat(state.log.capacity)
+    #expect(abs(active.motion.start * rowHeight - 64.5) < 0.001)
+    #expect(active.motion.destination == 10)
     state.advanceScroll(elapsed: active.motion.duration)
     #expect(state.deceleration == nil)
-    #expect(state.scrollValue("log") == "13–18 / 20")
+    #expect(state.scrollValue("log") == "11–16 / 20")
     #expect(state.directory.position == 0)
     try flick(&state, id: "log")
+    state.advanceScroll(elapsed: 1)
     #expect(state.log.position == state.log.limit)
+    try flick(&state, id: "log")
     #expect(state.deceleration == nil)
 }
 

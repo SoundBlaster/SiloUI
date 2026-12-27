@@ -6,24 +6,80 @@ import SiloCore
 
 struct JudicialScene {
     static let rowHeight: CGFloat = 43
+    static let splitWidth: CGFloat = 768
+    static let inspectorWidth: CGFloat = 400
+
+    static let baseHeight: CGFloat = 604
+
+    struct Viewport: Equatable {
+        let width: CGFloat
+        let height: CGFloat
+        let scale: CGFloat
+
+        init(window: CGSize, compactHeight: Bool) {
+            let available = max(window.width - 30, 1)
+            let space = max(1, window.height - 16)
+            if !compactHeight && available >= splitWidth {
+                // Grow the type and the controls together. Keep the whole page visible
+                // in landscape and use the remaining vertical space for more records.
+                scale = max(1, min(available / 1008, space / baseHeight))
+                width = available / scale
+                height = max(baseHeight, space / scale)
+            } else {
+                let fitted = compactHeight ? min(600, available) : available
+                width = max(RecordLayout.size.width, min(600, fitted))
+                scale = fitted / width
+                height = available >= 600 && !compactHeight ? max(baseHeight, space / scale) : baseHeight
+            }
+        }
+    }
+
     let directory: Directory
     let log: RecordScroll
     let focus: String?
     let portrait: SceneImage?
     let width: CGFloat
+    var height: CGFloat = Self.baseHeight
 
     var layout: SiloLayout {
-        SiloLayout(size: CGSize(width: width, height: 604)) {
+        SiloLayout(size: CGSize(width: width, height: height)) {
             SiloShape(ink: .background) { .fill($0) }
             SiloVStack {
                 header.padding(horizontal: 4)
-                switch directory.page {
-                case .results: results
-                case let .keypad(person): keypad(person)
-                case let .detail(person): detail(person)
+                if width >= Self.splitWidth {
+                    SiloHStack {
+                        if directory.page == .results {
+                            results
+                        } else {
+                            RegistryBackdrop(content: results)
+                        }
+                        SiloShape(intensity: 0.42) { .fill($0) }.frame(width: 1).padding(vertical: 8)
+                        currentPage.frame(width: Self.inspectorWidth)
+                    }
+                } else {
+                    currentPage
                 }
                 SiloShape(intensity: 0.77) { .fill($0) }.frame(height: 3).padding(horizontal: 4)
             }.padding(vertical: 3)
+        }
+    }
+
+    private var currentPage: some SiloComponent {
+        SiloPanel(border: nil) {
+            switch directory.page {
+            case .results:
+                if width >= Self.splitWidth { levelIndex }
+                else { results }
+            case let .keypad(person): keypad(person)
+            case let .detail(person): detail(person)
+            }
+        }
+    }
+
+    private var selectedNumber: String? {
+        switch directory.page {
+        case .results: nil
+        case let .keypad(person), let .detail(person): person.number
         }
     }
 
@@ -167,6 +223,10 @@ struct JudicialScene {
         return SiloHStack {
             SiloPanel(border: nil) {
                 if let person, let name {
+                    if person.number == selectedNumber {
+                        SiloShape(ink: .cyan, intensity: 0.24) { .fill($0) }
+                        SiloShape(ink: .cyan) { .outline($0.insetBy(dx: 0.6, dy: 0.6), width: 1.2) }
+                    }
                     SiloButton("", id: "file." + person.number,
                                label: "\(name), \(person.occupation), level \(person.level), file \(person.number)",
                                style: .plain)

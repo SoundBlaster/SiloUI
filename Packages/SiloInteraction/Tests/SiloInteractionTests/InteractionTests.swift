@@ -127,8 +127,9 @@ private func directory(offset: CGFloat = 0, width: CGFloat = 200) -> SiloInterac
     #expect(map.hitTest(CGPoint(x: 15, y: 15), for: .scroll) == nil)
 }
 
-@Test func capturedDragKeepsTheStartAcrossRowRecycling() throws {
-    var session = SiloDragSession()
+@Test(arguments: [SiloDrag.Source.direct, .indirectScroll])
+func capturedDragKeepsTheStartAcrossRowRecycling(source: SiloDrag.Source) throws {
+    var session = SiloDragSession(source: source)
     let map = directory()
     let start = CGPoint(x: 80, y: 70)
     let first = CGSize(width: 0, height: -7)
@@ -139,6 +140,7 @@ private func directory(offset: CGFloat = 0, width: CGFloat = 200) -> SiloInterac
         return
     }
     #expect(sample.phase == .began)
+    #expect(sample.source == source)
     #expect(sample.translation == first)
     let recycled = directory(offset: 180)
     #expect(session.reconcile(in: recycled) == nil)
@@ -151,8 +153,10 @@ private func directory(offset: CGFloat = 0, width: CGFloat = 200) -> SiloInterac
         return
     }
     #expect(change.phase == .changed)
+    #expect(change.source == source)
     #expect(change.start == start)
     #expect(final.phase == .ended)
+    #expect(final.source == source)
     #expect(final.translation == last)
     #expect(sample.velocity == .zero)
     #expect(change.velocity == .zero)

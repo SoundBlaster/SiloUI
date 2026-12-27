@@ -81,7 +81,7 @@ struct MetalPilotPage: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
-                .frame(maxWidth: wide ? 1000 : 490)
+                .frame(maxWidth: wide ? .infinity : 490)
                 .frame(maxWidth: .infinity, minHeight: geometry.size.height)
                 .padding(.horizontal, 19)
             }

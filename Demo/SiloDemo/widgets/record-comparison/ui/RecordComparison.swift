@@ -1,4 +1,5 @@
 import CitizenRecordFeature
+import SiloSwiftUI
 import SwiftUI
 
 struct RecordComparison: View {
@@ -108,6 +109,17 @@ private struct LogDragArea: View {
                         origin = nil
                     }
             )
+            .siloPointerScroll { phase, _, translation in
+                if phase == .began { origin = layout.scroll.position }
+                guard let origin else { return }
+                let row = layout.draggedPosition(from: origin, translation: translation.height / scale, track: false)
+                switch phase {
+                case .began, .changed: move(row)
+                case .ended: move(row.rounded())
+                case .cancelled: move(layout.scroll.position.rounded())
+                }
+                if phase == .ended || phase == .cancelled { self.origin = nil }
+            }
             .offset(y: area.minY * scale)
     }
 }

@@ -31,7 +31,6 @@ struct DemoRoot: View {
                 .frame(maxWidth: 312)
                 .accessibilityIdentifier("scenario")
             }
-            .frame(maxWidth: 1000)
             .padding(.horizontal, 19)
             .padding(.vertical, 8)
 

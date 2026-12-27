@@ -15,6 +15,7 @@ extension JudicialScene {
     func keypad(_ person: CitizenRecord) -> some SiloComponent {
         SiloVStack {
             fileBar(person)
+            if height > Self.baseHeight { SiloSpacer() }
             SiloShape(ink: .cyan, intensity: 0.52) { .hatch($0, spacing: 5) }
                 .frame(height: 12).padding(horizontal: 8, vertical: 7)
             SiloText("RESTRICTED ACCESS", size: 23, ink: .amber, alignment: .center).frame(height: 34)
@@ -29,6 +30,7 @@ extension JudicialScene {
                      size: 13, ink: directory.rejected ? .amber : .cyan, alignment: .center, font: .terminal)
                 .frame(height: 26)
             keys.padding(horizontal: 31)
+            if height > Self.baseHeight { SiloSpacer() }
             SiloText("DEMO CODE   " + Directory.demoCode, ink: .phosphor, alignment: .center, font: .terminal)
                 .frame(height: .infinity)
         }
@@ -76,16 +78,18 @@ extension JudicialScene {
     }
 
     func detail(_ person: CitizenRecord) -> some SiloComponent {
-        SiloVStack(alignment: .center) {
+        SiloVStack {
             fileBar(person)
-            RecordLayer(record: person, layout: RecordLayout(scroll: log),
+            RecordLayer(record: person, scroll: log,
                         portrait: person.number == "42-061" ? portrait : nil)
-                .frame(width: RecordLayout.size.width, height: RecordLayout.size.height).padding(vertical: 9)
-            assignment(person.level).padding(horizontal: 8, vertical: 13)
+                .padding(horizontal: 8 - RecordLayout.borderInset)
+            assignment(person.level).padding(8)
             SiloHStack(spacing: 10) {
                 SiloButton("CLOSE FILE", id: "close", style: .filled).frame(height: 46)
-                SiloButton("↑", id: "logUp", label: "Previous entry", size: 20).frame(width: 62, height: 46)
-                SiloButton("↓", id: "logDown", label: "Next entry", size: 20).frame(width: 62, height: 46)
+                if log.limit > 0 {
+                    SiloButton("↑", id: "logUp", label: "Previous entry", size: 20).frame(width: 62, height: 46)
+                    SiloButton("↓", id: "logDown", label: "Next entry", size: 20).frame(width: 62, height: 46)
+                }
             }.padding(horizontal: 8, vertical: 14)
         }.frame(height: .infinity)
     }
@@ -122,19 +126,20 @@ extension JudicialScene {
 
 private struct RecordLayer: SiloComponent {
     let record: CitizenRecord
-    let layout: RecordLayout
+    let scroll: RecordScroll
     let portrait: SceneImage?
 
     func render(in output: inout SiloLayout) {
+        let layout = RecordLayout(scroll: scroll, size: output.bounds.size)
         var scene = RecordScene.make(record, layout: layout, portrait: portrait)
         if portrait == nil {
-            let rect = RecordLayout.photo.insetBy(dx: 3, dy: 3)
+            let rect = layout.photo.insetBy(dx: 3, dy: 3)
             scene.draw(.hatch(rect, spacing: 5), ink: .cyan, intensity: 0.25)
             scene.draw(.text("NO PHOTO", in: rect, size: 12, alignment: .center), ink: .cyan)
         }
         output.add(scene, at: .zero)
         let details = layout.scroll.visible.map { record.log[$0].date + " " + record.log[$0].note }
         output.register("log", label: "Service log, " + details.joined(separator: ", "),
-                        in: RecordLayout.entries, role: .scroll)
+                        in: layout.entries, role: .scroll)
     }
 }
