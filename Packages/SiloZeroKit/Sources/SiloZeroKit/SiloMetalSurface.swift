@@ -2,12 +2,19 @@ import SiloCore
 import SiloPhosphor
 import CoreText
 import SwiftUI
-import UIKit
 import ZeroKitCore
+#if os(macOS)
+import AppKit
+import ZeroKitMac
+private typealias PlatformFont = NSFont
+#else
+import UIKit
 import ZeroKitIOS
+private typealias PlatformFont = UIFont
+#endif
 
 /// Draws the same immutable display list as SiloCanvas using ZeroKit.
-public struct SiloMetalSurface: UIViewRepresentable {
+@MainActor public struct SiloMetalSurface {
     public typealias Typography = SiloCore.Typography
     public let scene: SiloCore.Scene
     public let glow: Double
@@ -32,53 +39,50 @@ public struct SiloMetalSurface: UIViewRepresentable {
 
     public func makeCoordinator() -> Coordinator { Coordinator() }
 
-    public func makeUIView(context: Context) -> UIView {
-        do {
-            let canvas = try ZeroKitIOSCanvasView(frame: .zero)
-            context.coordinator.textures = canvas.sharedTexturePool
-            probe?.canvas = canvas
-            context.coordinator.probe = probe
-            context.coordinator.update(scene, mode: reduceMotion ? .instant : motion, scope: traceScope)
-            context.coordinator.lines = lines
-            context.coordinator.glow = glow
-            context.coordinator.typography = typography
-            canvas.controller = context.coordinator
-            canvas.followSystemAppearance = false
-            canvas.isLightMode = false
-            canvas.renderHooks = CompositorRenderHooks(overlay: { [weak coordinator = context.coordinator] pass in
-                let count = coordinator?.finishFrame(pass) ?? 0
-                coordinator?.probe?.captureIfRequested(pass)
-                return count
-            })
-            return canvas
-        } catch {
-            let label = UILabel()
-            label.text = "Metal unavailable: \(error.localizedDescription)"
-            label.numberOfLines = 0
-            return label
-        }
+    private func makeCanvas(_ coordinator: Coordinator) throws -> MetalCanvas {
+        // ZeroKit's default compositor shares its atlas and texture pool per Metal device.
+        let canvas = try MetalCanvas(frame: .zero)
+        #if os(macOS)
+        // Glow and the optional snapshot blit both read back the completed attachment.
+        canvas.metalLayer.framebufferOnly = false
+        #endif
+        coordinator.textures = canvas.sharedTexturePool
+        probe?.canvas = canvas
+        coordinator.probe = probe
+        coordinator.update(scene, mode: reduceMotion ? .instant : motion, scope: traceScope)
+        coordinator.lines = lines
+        coordinator.glow = glow
+        coordinator.typography = typography
+        canvas.controller = coordinator
+        canvas.followSystemAppearance = false
+        canvas.isLightMode = false
+        canvas.renderHooks = CompositorRenderHooks(overlay: { [weak coordinator] pass in
+            let count = coordinator?.finishFrame(pass) ?? 0
+            coordinator?.probe?.captureIfRequested(pass)
+            return count
+        })
+        return canvas
     }
 
-    public func updateUIView(_ view: UIView, context: Context) {
-        guard let canvas = view as? ZeroKitIOSCanvasView else { return }
-        if context.coordinator.probe !== probe {
-            context.coordinator.probe?.canvas = nil
+    private func updateCanvas(_ canvas: MetalCanvas, coordinator: Coordinator) {
+        if coordinator.probe !== probe {
+            coordinator.probe?.canvas = nil
             probe?.canvas = canvas
-            context.coordinator.probe = probe
+            coordinator.probe = probe
         }
         let mode: TraceMode = reduceMotion ? .instant : motion
-        guard context.coordinator.scene != scene || context.coordinator.glow != glow ||
-                context.coordinator.mode != mode || context.coordinator.lines != lines ||
-                context.coordinator.scope != traceScope ||
-                context.coordinator.typography != typography else { return }
-        context.coordinator.update(scene, mode: mode, scope: traceScope)
-        context.coordinator.lines = lines
-        context.coordinator.glow = glow
-        context.coordinator.typography = typography
+        guard coordinator.scene != scene || coordinator.glow != glow ||
+                coordinator.mode != mode || coordinator.lines != lines ||
+                coordinator.scope != traceScope ||
+                coordinator.typography != typography else { return }
+        coordinator.update(scene, mode: mode, scope: traceScope)
+        coordinator.lines = lines
+        coordinator.glow = glow
+        coordinator.typography = typography
         canvas.requestRender()
     }
 
-    @MainActor public final class Coordinator: ZeroKitIOSPageController {
+    @MainActor public final class Coordinator {
         fileprivate var scene = SiloCore.Scene(size: .zero)
         fileprivate var glow = 0.0
         fileprivate var typography: Typography = .terminal
@@ -116,13 +120,12 @@ public struct SiloMetalSurface: UIViewRepresentable {
             settle = history.isAnimating(at: now)
         }
 
-        public func step(dt: Float, viewportPt: CGSize, safeArea: UIEdgeInsets, now: CFTimeInterval) -> Bool {
+        fileprivate func animate(at now: CFTimeInterval) -> Bool {
             // Submit the first fully settled frame before the display link suspends.
             guard settle else { return false }
             settle = history.isAnimating(at: now)
             return true
         }
-        public func handleTap(id: String, pointPt: CGPoint) {}
 
         fileprivate func finishFrame(_ pass: CompositorPassContext) -> Int {
             guard scene.size.width > 0, scene.size.height > 0 else { return 0 }
@@ -153,8 +156,7 @@ public struct SiloMetalSurface: UIViewRepresentable {
             }
         }
 
-        public func buildScene(ctx: RenderContext, viewportPt: CGSize, safeArea: UIEdgeInsets, scale: Float,
-                               isLightMode: Bool, activeTouchPt: CGPoint?, pressedID: String?) {
+        fileprivate func draw(into ctx: RenderContext, viewportPt: CGSize) {
             guard scene.size.width > 0, scene.size.height > 0 else { return }
             let f = min(viewportPt.width / scene.size.width, viewportPt.height / scene.size.height)
             let origin = CGPoint(x: (viewportPt.width - scene.size.width * f) / 2,
@@ -199,7 +201,7 @@ public struct SiloMetalSurface: UIViewRepresentable {
                     let target = rect(frame)
                     let naturalSize = size * f
                     let font: ZeroKitFontDescriptor = typography == .terminal
-                        ? .system(weight: UIFont.Weight.semibold.rawValue, design: .monospaced)
+                        ? .system(weight: PlatformFont.Weight.semibold.rawValue, design: .monospaced)
                         : condensed(at: naturalSize)
                     let naturalWidth = ctx.atlas.measureWidth(text: value, descriptor: font, sizePt: naturalSize)
                     let face = ctx.atlas.font(descriptor: font, sizePt: naturalSize)
@@ -237,15 +239,106 @@ public struct SiloMetalSurface: UIViewRepresentable {
     }
     /// Preserve the OS's width, weight and optical-size axes without changing ZeroKit's global resolver.
     private static func condensedDescriptor(at size: CGFloat) -> ZeroKitFontDescriptor {
-        let system = UIFont.systemFont(ofSize: size, weight: .medium, width: .condensed) as CTFont
+        let system = PlatformFont.systemFont(ofSize: size, weight: .medium, width: .condensed) as CTFont
         let values = CTFontCopyVariation(system) as? [NSNumber: NSNumber] ?? [:]
-        var face = ZeroKitFontDescriptor.system(weight: UIFont.Weight.medium.rawValue)
+        var face = ZeroKitFontDescriptor.system(weight: PlatformFont.Weight.medium.rawValue)
         for (tag, value) in values { face.variationAxes[tag.uint32Value] = value.floatValue }
         return face
     }
 
     static func resolvedCondensedFont(at size: CGFloat) -> CTFont {
+        #if os(macOS)
+        MacFontResolver.installIfNeeded()
+        #else
         IOSFontResolver.installIfNeeded()
+        #endif
         return condensedDescriptor(at: size).makeCTFont(sizePt: size)
     }
 }
+
+#if os(macOS)
+extension SiloMetalSurface: NSViewRepresentable {
+    public func makeNSView(context: Context) -> NSView {
+        do {
+            let canvas = try makeCanvas(context.coordinator)
+            let host = CanvasHost(frame: .zero)
+            canvas.autoresizingMask = [.width, .height]
+            host.addSubview(canvas)
+            return host
+        } catch {
+            return NSTextField(wrappingLabelWithString: "Metal unavailable: \(error.localizedDescription)")
+        }
+    }
+
+    public func updateNSView(_ view: NSView, context: Context) {
+        guard let canvas = view.subviews.first as? MetalCanvas else { return }
+        updateCanvas(canvas, coordinator: context.coordinator)
+    }
+}
+
+/// ZeroKit sets window-wide defaults on attachment. Keep the embedding window's chrome and backdrop.
+private final class CanvasHost: NSView {
+    private var backdrop: (opaque: Bool, color: NSColor)?
+
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        backdrop = newWindow.map { ($0.isOpaque, $0.backgroundColor) }
+        super.viewWillMove(toWindow: newWindow)
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        guard let window, let backdrop else { return }
+        window.backgroundColor = backdrop.color
+        window.isOpaque = backdrop.opaque
+        self.backdrop = nil
+    }
+
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+}
+
+extension SiloMetalSurface.Coordinator: ZeroKitPageController {
+    public func step(dt: Float, viewportPt: CGSize, now: CFTimeInterval) -> Bool {
+        animate(at: now)
+    }
+
+    public func handleAction(id: String, pointPt: CGPoint, modifiers: KeyModifiers, clickCount: Int) {}
+
+    public func buildScene(ctx: RenderContext, viewportPt: CGSize, scale: Float, isLightMode: Bool,
+                           hoveredID: String?, focusedID: String?, pointerPt: CGPoint?) {
+        ctx.skipDefaultBackdrop = true
+        ctx.clearColor = .zero
+        draw(into: ctx, viewportPt: viewportPt)
+    }
+}
+#else
+extension SiloMetalSurface: UIViewRepresentable {
+    public func makeUIView(context: Context) -> UIView {
+        do {
+            return try makeCanvas(context.coordinator)
+        } catch {
+            let label = UILabel()
+            label.text = "Metal unavailable: \(error.localizedDescription)"
+            label.numberOfLines = 0
+            return label
+        }
+    }
+
+    public func updateUIView(_ view: UIView, context: Context) {
+        guard let canvas = view as? MetalCanvas else { return }
+        updateCanvas(canvas, coordinator: context.coordinator)
+    }
+}
+
+extension SiloMetalSurface.Coordinator: ZeroKitIOSPageController {
+    public func step(dt: Float, viewportPt: CGSize, safeArea: UIEdgeInsets, now: CFTimeInterval) -> Bool {
+        animate(at: now)
+    }
+
+    public func handleTap(id: String, pointPt: CGPoint) {}
+
+    public func buildScene(ctx: RenderContext, viewportPt: CGSize, safeArea: UIEdgeInsets, scale: Float,
+                           isLightMode: Bool, activeTouchPt: CGPoint?, pressedID: String?) {
+        draw(into: ctx, viewportPt: viewportPt)
+    }
+}
+#endif
