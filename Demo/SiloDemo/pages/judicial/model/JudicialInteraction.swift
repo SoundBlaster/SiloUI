@@ -5,13 +5,9 @@ import SiloInteraction
 
 /// The feature owns data and navigation. The host applies requests for keyboard focus.
 struct JudicialInteraction {
-    enum Effect: Equatable {
-        case none
-        case focus(String?)
-    }
-
     var directory: Directory
     private(set) var log = RecordScroll(count: 0)
+    private(set) var focusedID: String?
     private var dragOrigin: (id: String, row: Double)?
 
     init(citizens: [CitizenRecord]) {
@@ -27,15 +23,19 @@ struct JudicialInteraction {
     }
 
     @discardableResult
-    mutating func handle(_ event: SiloEvent) -> Effect {
+    mutating func handle(_ event: SiloEvent) -> SiloEventResult {
         switch event {
         case .activate("find"):
             return .focus("query")
         case .activate(let id):
+            let page = directory.page
+            let menu = directory.menu
             activate(id)
-            return .focus(nil)
-        case .focusChanged("query"):
-            directory.dismissMenu()
+            guard let focusedID, focusedID != "query" else { return .focus(nil) }
+            return .focus(destination(after: id, from: page, menu: menu))
+        case .focusChanged(let id):
+            focusedID = id
+            if id == "query" { directory.dismissMenu() }
         case .textChanged("query", let value):
             directory.search(value)
         case .submit("query"):
@@ -46,10 +46,34 @@ struct JudicialInteraction {
             if id == "records" { directory.move(to: directory.position.rounded() + Double(step)) }
         case .drag(let id, let value):
             scroll(id, value)
-        case .focusChanged, .textChanged, .submit:
+        case .textChanged, .submit:
             break
         }
         return .none
+    }
+
+    /// Preserve keyboard context across a screen change. Touch can still dismiss the editor.
+    private func destination(after id: String, from page: Directory.Page, menu: Directory.Menu?) -> String? {
+        switch (page, directory.page) {
+        case (.results, .keypad): return "key.1"
+        case (.keypad, .detail): return "log"
+        case (.keypad(let person), .results), (.detail(let person), .results):
+            return "file." + person.number
+        default: break
+        }
+        switch id {
+        case "clear": return "query"
+        case "reset": return "levels"
+        case "levels" where directory.menu == .band:
+            return "option.\(Directory.Band.allCases.firstIndex(of: directory.band) ?? 0)"
+        case "order" where directory.menu == .order:
+            return "option.\(Directory.Order.allCases.firstIndex(of: directory.order) ?? 0)"
+        case "next", "previous":
+            return directory.matches[directory.visible].first.map { "file." + $0.number }
+        default:
+            if let menu, directory.menu == nil { return menu == .band ? "levels" : "order" }
+            return id
+        }
     }
 
     private mutating func scroll(_ id: String, _ drag: SiloDrag) {

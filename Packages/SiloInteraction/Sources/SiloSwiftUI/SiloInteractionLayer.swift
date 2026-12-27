@@ -11,24 +11,42 @@ public struct SiloInteractionLayer: View {
     private let submitLabel: SubmitLabel
     private let text: (String) -> String
     private let scrollValue: (String) -> String
-    private let onEvent: (SiloEvent) -> Void
+    private let shortcuts: [KeyEquivalent: String]
+    private let handleEvent: (SiloEvent) -> SiloEventResult
 
     @Environment(\.scenePhase) private var scenePhase
     @State private var drag = SiloDragSession()
     @GestureState private var recognizingDrag = false
+    @State private var pendingFocus: String?
 
     public init(targets: [SiloLayout.Target], focus: FocusState<String?>.Binding,
                 identifierPrefix: String = "", submitLabel: SubmitLabel = .done,
                 text: @escaping (String) -> String = { _ in "" },
                 scrollValue: @escaping (String) -> String = { _ in "" },
                 onEvent: @escaping (SiloEvent) -> Void) {
+        self.init(targets: targets, focus: focus, identifierPrefix: identifierPrefix, submitLabel: submitLabel,
+                  text: text, scrollValue: scrollValue, handleEvent: { event in
+                      onEvent(event)
+                      return .none
+                  })
+    }
+
+    /// Return a focus request when an action changes the set of controls, for example on menu dismissal.
+    /// Shortcuts activate visible buttons only while the surface has focus outside a text editor.
+    public init(targets: [SiloLayout.Target], focus: FocusState<String?>.Binding,
+                identifierPrefix: String = "", submitLabel: SubmitLabel = .done,
+                text: @escaping (String) -> String = { _ in "" },
+                scrollValue: @escaping (String) -> String = { _ in "" },
+                shortcuts: [KeyEquivalent: String] = [:],
+                handleEvent: @escaping (SiloEvent) -> SiloEventResult) {
         self.map = SiloInteractionMap(targets: targets)
         self.focus = focus
         self.identifierPrefix = identifierPrefix
         self.submitLabel = submitLabel
         self.text = text
         self.scrollValue = scrollValue
-        self.onEvent = onEvent
+        self.shortcuts = shortcuts
+        self.handleEvent = handleEvent
     }
 
     public var body: some View {
@@ -44,8 +62,16 @@ public struct SiloInteractionLayer: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .contentShape(Rectangle())
         .highPriorityGesture(scrollGesture, including: map.targets.contains { $0.role == .scroll } ? .all : .subviews)
+        .onKeyPress(keys: Set([.tab, .return, .space, .upArrow, .downArrow]).union(shortcuts.keys),
+                    phases: .down, action: handleKey)
         .onChange(of: focus.wrappedValue) { _, id in
-            if let event = map.focusChange(to: id) { onEvent(event) }
+            let next = pendingFocus
+            pendingFocus = nil
+            if id == nil, let next, map.focusChange(to: next) != nil {
+                focus.wrappedValue = next
+                return
+            }
+            if let event = map.focusChange(to: id) { send(event) }
             else { focus.wrappedValue = nil }
         }
         .onChange(of: map.targets, initial: true) {
@@ -56,7 +82,9 @@ public struct SiloInteractionLayer: View {
         .onChange(of: recognizingDrag) { if !recognizingDrag { send(drag.cancel()) } }
         .onChange(of: scenePhase) { if scenePhase != .active { send(drag.cancel()) } }
         .onDisappear {
+            pendingFocus = nil
             send(drag.cancel())
+            if focus.wrappedValue != nil { _ = handleEvent(.focusChanged(id: nil)) }
             focus.wrappedValue = nil
         }
     }
@@ -70,6 +98,8 @@ public struct SiloInteractionLayer: View {
                 Color.clear.contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .focusable()
+            .focused(focus, equals: id)
         case .textField:
             TextField("", text: Binding(get: { text(id) }, set: { send(map.textChange($0, in: id)) }))
                 .textFieldStyle(.plain)
@@ -87,6 +117,8 @@ public struct SiloInteractionLayer: View {
                 .onSubmit { send(map.submission(of: id)) }
         case .scroll:
             Color.clear
+                .focusable(interactions: .edit)
+                .focused(focus, equals: id)
                 .allowsHitTesting(false)
                 .accessibilityElement()
                 .accessibilityValue(scrollValue(id))
@@ -98,6 +130,30 @@ public struct SiloInteractionLayer: View {
                     }
                 }
         }
+    }
+
+    private func handleKey(_ press: KeyPress) -> KeyPress.Result {
+        let id = focus.wrappedValue
+        if press.key == .tab, press.modifiers.subtracting(.shift).isEmpty {
+            let direction: SiloInteractionMap.FocusDirection = press.modifiers.contains(.shift) ? .backward : .forward
+            guard let target = map.focusTarget(from: id, moving: direction) else { return .ignored }
+            if let id, map.targets.contains(where: { $0.id == id && $0.role == .textField }) {
+                transferFocus(to: target.id)
+            } else { focus.wrappedValue = target.id }
+            return .handled
+        }
+        guard let id, press.modifiers.subtracting(.numericPad).isEmpty,
+              map.targets.contains(where: { $0.id == id && $0.role != .textField }) else { return .ignored }
+        let event: SiloEvent?
+        switch press.key {
+        case .return, .space: event = map.activation(of: id)
+        case .upArrow: event = map.adjustment(.decrement, of: id)
+        case .downArrow: event = map.adjustment(.increment, of: id)
+        default: event = shortcuts[press.key].flatMap { map.activation(of: $0) }
+        }
+        guard let event else { return .ignored }
+        send(event)
+        return .handled
     }
 
     private var scrollGesture: some Gesture {
@@ -112,6 +168,19 @@ public struct SiloInteractionLayer: View {
     }
 
     private func send(_ event: SiloEvent?) {
-        if let event { onEvent(event) }
+        if let event, case .focus(let id) = handleEvent(event) { transferFocus(to: id) }
+    }
+
+    // Resigning an editor or removing a focused control can overwrite a simultaneous
+    // focus assignment. Finish the handoff when SwiftUI reports the resignation.
+    private func transferFocus(to id: String?) {
+        guard id != focus.wrappedValue else { return }
+        if let id, focus.wrappedValue != nil {
+            pendingFocus = id
+            focus.wrappedValue = nil
+        } else {
+            pendingFocus = nil
+            focus.wrappedValue = id
+        }
     }
 }

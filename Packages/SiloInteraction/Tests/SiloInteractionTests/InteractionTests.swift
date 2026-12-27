@@ -47,7 +47,8 @@ private func directory(offset: CGFloat = 0, width: CGFloat = 200) -> SiloInterac
     #expect(map.adjustment(.decrement, of: "rows") == .adjust(id: "rows", direction: .decrement))
     #expect(map.adjustment(.increment, of: "row.0") == nil)
     #expect(map.activation(of: "query") == nil)
-    #expect(map.focusChange(to: "row.0") == nil)
+    #expect(map.focusChange(to: "row.0") == .focusChanged(id: "row.0"))
+    #expect(map.focusChange(to: "removed") == nil)
     #expect(map.textChange("text", in: "rows") == nil)
     #expect(map.submission(of: "removed") == nil)
 }
@@ -170,4 +171,35 @@ func staleDragCancelsExactlyOnce(resized: Bool) throws {
     }
     #expect(value.phase == .cancelled)
     #expect(value.translation == .zero)
+}
+
+@Test func focusFollowsVisibleLayoutOrderAndCanLeaveInBothDirections() {
+    let map = directory(offset: 60)
+    #expect(map.targets.map(\.id) == ["query", "row.1", "row.2", "row.3", "rows"])
+    #expect(map.focusTarget(from: nil, moving: .forward)?.id == "query")
+    #expect(map.focusTarget(from: nil, moving: .backward)?.id == "rows")
+    #expect(map.focusTarget(from: "query", moving: .backward) == nil)
+    #expect(map.focusTarget(from: "rows", moving: .forward) == nil)
+    #expect(map.focusTarget(from: "query", moving: .forward)?.id == "row.1")
+    #expect(map.focusTarget(from: "row.2", moving: .backward)?.id == "row.1")
+    #expect(map.focusChange(to: "row.2") == .focusChanged(id: "row.2"))
+    #expect(map.focusChange(to: "rows") == .focusChanged(id: "rows"))
+    #expect(map.submission(of: "rows") == nil)
+    let scrolled = directory(offset: 160)
+    #expect(scrolled.focusChange(to: "row.2") == nil)
+    #expect(scrolled.focusTarget(from: "row.2", moving: .forward) == nil)
+    #expect(SiloInteractionMap(targets: []).focusTarget(from: nil, moving: .backward) == nil)
+}
+
+@Test func focusUsesStableIDsRatherThanFrameSorting() {
+    let layout = SiloLayout(size: CGSize(width: 250, height: 110)) {
+        SiloTextField("Name", id: "name", value: "", in: CGRect(x: 0, y: 55, width: 200, height: 44))
+        SiloButton("Ambiguous", id: "same")
+        SiloButton("Duplicate", id: "same")
+        SiloTextField("Level", id: "level", value: "", in: CGRect(x: 0, y: 0, width: 200, height: 44))
+    }
+    let map = SiloInteractionMap(targets: layout.targets)
+    #expect(map.focusTarget(from: "name", moving: .forward)?.id == "level")
+    #expect(map.focusTarget(from: "level", moving: .backward)?.id == "name")
+    #expect(map.focusChange(to: "same") == nil)
 }

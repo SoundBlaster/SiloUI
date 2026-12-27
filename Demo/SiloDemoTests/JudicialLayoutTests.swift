@@ -11,7 +11,7 @@ func judicialReflowsControlsAndKeepsScrollAnchors(width: Int) throws {
     let w = CGFloat(width)
     var directory = Directory(citizens: AppDependencies.bootstrap().citizens)
     func makeLayout() -> SiloLayout {
-        JudicialScene(directory: directory, log: RecordScroll(count: 0), editing: false, portrait: nil, width: w).layout
+        JudicialScene(directory: directory, log: RecordScroll(count: 0), focus: nil, portrait: nil, width: w).layout
     }
     let results = makeLayout()
     let field = try results.rect("query")
@@ -60,7 +60,7 @@ func keypadAndDossierShareTheSurfaceCenter(width: Int) throws {
     directory.open(number: person.number)
     let w = CGFloat(width)
     let log = RecordScroll(count: person.log.count)
-    let keypad = JudicialScene(directory: directory, log: log, editing: false, portrait: nil, width: w).layout
+    let keypad = JudicialScene(directory: directory, log: log, focus: nil, portrait: nil, width: w).layout
     let first = try keypad.rect("key.1")
     let middle = try keypad.rect("key.2")
     let last = try keypad.rect("key.3")
@@ -71,7 +71,7 @@ func keypadAndDossierShareTheSurfaceCenter(width: Int) throws {
     #expect(try keypad.rect("key.0").midX == middle.midX)
     #expect(keypad.scene.elements.compactMap(\.traceID).filter { $0.hasPrefix("slot.") }.count == 6)
     for digit in Directory.demoCode.compactMap(\.wholeNumberValue) { directory.enter(digit) }
-    let detail = JudicialScene(directory: directory, log: log, editing: false, portrait: nil, width: w).layout
+    let detail = JudicialScene(directory: directory, log: log, focus: nil, portrait: nil, width: w).layout
     let area = try detail.rect("log")
     #expect(area.midX == w / 2)
     #expect(area.size == RecordLayout.entries.size)

@@ -6,7 +6,8 @@ import Testing
 
 @MainActor
 private func map(for state: JudicialInteraction) -> SiloInteractionMap {
-    let scene = JudicialScene(directory: state.directory, log: state.log, editing: false, portrait: nil, width: 390)
+    let scene = JudicialScene(directory: state.directory, log: state.log, focus: state.focusedID,
+                              portrait: nil, width: 390)
     return SiloInteractionMap(targets: scene.layout.targets)
 }
 
@@ -59,4 +60,48 @@ private func map(for state: JudicialInteraction) -> SiloInteractionMap {
     #expect(state.scrollValue("records") == "3–10 / 18")
     state.handle(try #require(controls.adjustment(.decrement, of: "records")))
     #expect(state.directory.position == 1)
+}
+
+@MainActor
+@Test func judicialRetainsTheSearchActionAcrossAnEmptyFieldHandoff() throws {
+    var state = JudicialInteraction(citizens: AppDependencies.bootstrap().citizens)
+    let initial = map(for: state)
+    #expect(initial.activation(of: "find") != nil)
+    state.handle(.focusChanged(id: "query"))
+    let clear = try #require(map(for: state).focusTarget(from: "query", moving: .forward))
+    #expect(clear.id == "clear")
+    state.handle(.focusChanged(id: clear.id))
+    let cleared = state.handle(try #require(map(for: state).activation(of: clear.id)))
+    #expect(cleared == .focus("query"))
+    let restored = try #require(map(for: state).focusChange(to: "query"))
+    state.handle(restored)
+    #expect(state.focusedID == "query")
+    state.handle(.focusChanged(id: nil))
+    #expect(map(for: state).focusChange(to: clear.id) == nil)
+}
+
+@MainActor
+@Test func judicialKeyboardRestoresTheOriginAcrossScreens() throws {
+    var state = JudicialInteraction(citizens: AppDependencies.bootstrap().citizens)
+    func activate(_ id: String, expecting destination: String) throws {
+        let controls = map(for: state)
+        state.handle(try #require(controls.focusChange(to: id)))
+        let result = state.handle(try #require(controls.activation(of: id)))
+        #expect(result == .focus(destination))
+        let next = try #require(map(for: state).focusChange(to: destination))
+        state.handle(next)
+    }
+    try activate("order", expecting: "option.0")
+    try activate("dismiss", expecting: "order")
+    try activate("next", expecting: "file.42-069")
+    try activate("file.42-069", expecting: "key.1")
+    try activate("back", expecting: "file.42-069")
+    try activate("previous", expecting: "file.42-061")
+    try activate("file.42-061", expecting: "key.1")
+    for digit in Directory.demoCode.dropLast() {
+        try activate("key.\(digit)", expecting: "key.\(digit)")
+    }
+    try activate("key.1", expecting: "log")
+    try activate("close", expecting: "file.42-061")
+    #expect(state.focusedID == "file.42-061")
 }

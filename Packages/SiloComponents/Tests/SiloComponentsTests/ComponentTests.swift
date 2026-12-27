@@ -31,3 +31,29 @@ import Testing
     #expect(form.targets.first?.label == "Name")
     #expect(form.scene.elements.last?.primitive == .fill(bar))
 }
+
+@Test func keyboardFocusFollowsTheVisibleClipWithoutAddingHistory() throws {
+    let layout = SiloLayout(size: CGSize(width: 160, height: 64)) {
+        SiloScrollView("Rows", id: "list", offset: 32) {
+            SiloVStack {
+                SiloButton("One", id: "one")
+                SiloButton("Two", id: "two")
+                SiloButton("Three", id: "three")
+            }
+        }
+    }
+    let frame = try #require(layout.targets.first { $0.id == "one" }?.frame)
+    #expect(frame.height == 12)
+    let focused = layout.scene(focusedOn: "one")
+    let marks = focused.elements.dropFirst(layout.scene.elements.count)
+    #expect(marks.filter { $0.ink == .amber }.count == 4)
+    #expect(marks.allSatisfy { $0.clip == frame && $0.traceID == nil })
+    #expect(layout.scene(focusedOn: nil) == layout.scene)
+    #expect(layout.scene(focusedOn: "gone") == layout.scene)
+
+    let ambiguous = SiloLayout(size: CGSize(width: 120, height: 44)) {
+        SiloButton("First", id: "same")
+        SiloButton("Second", id: "same")
+    }
+    #expect(ambiguous.scene(focusedOn: "same") == ambiguous.scene)
+}

@@ -8,7 +8,7 @@ struct JudicialScene {
     static let rowHeight: CGFloat = 43
     let directory: Directory
     let log: RecordScroll
-    let editing: Bool
+    let focus: String?
     let portrait: SceneImage?
     let width: CGFloat
 
@@ -77,8 +77,9 @@ struct JudicialScene {
 
     private var search: some SiloComponent {
         SiloHStack(spacing: 6) {
-            SiloTextField("Name, file no. or occupation", id: "query", value: directory.query, focused: editing)
-            if directory.query.isEmpty && !editing {
+            SiloTextField("Name, file no. or occupation", id: "query", value: directory.query, focused: focus == "query")
+            // Keep the next Tab stop alive when leaving an empty editor.
+            if directory.query.isEmpty && focus != "query" && focus != "clear" {
                 SiloPanel(border: nil) {
                     SiloButton("", id: "find", label: "Search", ink: .cyan)
                     SiloShape(.path((0...20).map { i in

@@ -10,11 +10,11 @@ final class SiloDemoUITests: XCTestCase {
     }
 
     @MainActor
-    private func verifyValue(_ value: String, on displays: XCUIElement...) {
+    private func verifyValue(_ value: String, timeout: TimeInterval = 4, on displays: XCUIElement...) {
         for display in displays where display.value as? String != value {
             let predicate = NSPredicate(format: "value == %@", value)
             let match = XCTNSPredicateExpectation(predicate: predicate, object: display)
-            XCTAssertEqual(XCTWaiter.wait(for: [match], timeout: 4), .completed,
+            XCTAssertEqual(XCTWaiter.wait(for: [match], timeout: timeout), .completed,
                            "\(display.identifier) expected \(value), got \(String(describing: display.value))")
         }
     }
@@ -41,7 +41,8 @@ final class SiloDemoUITests: XCTestCase {
         app.buttons["record.previous"].tap()
         verify("01–06 / 20")
         app.buttons["record.replay"].tap()
-        verify("11–16 / 20")
+        // Replay spans ten timed updates. Allow for slower simulator presentation on CI.
+        verifyValue("11–16 / 20", timeout: 10, on: native, canvas)
         capture("Record replay")
         let rows = app.segmentedControls["rows"]
         rows.buttons["4"].tap()
@@ -52,7 +53,7 @@ final class SiloDemoUITests: XCTestCase {
         func drag(_ element: XCUIElement, from: CGFloat, to: CGFloat, x: CGFloat = 0.5) {
             let a = element.coordinate(withNormalizedOffset: CGVector(dx: x, dy: from))
             let b = element.coordinate(withNormalizedOffset: CGVector(dx: x, dy: to))
-            a.press(forDuration: 0.08, thenDragTo: b, withVelocity: .slow, thenHoldForDuration: 0.1)
+            a.press(forDuration: 0.25, thenDragTo: b, withVelocity: .slow, thenHoldForDuration: 0.35)
         }
         drag(canvas, from: 0.91, to: 0.52)
         verify("15–20 / 20")
@@ -160,6 +161,21 @@ final class SiloDemoUITests: XCTestCase {
         verifyValue("100%", on: metal)
     }
 
+    // The built-in adjustment can stop partway on busy simulators. Drag from
+    // the thumb and hold at the end of the track before checking the value.
+    @MainActor
+    private func dragToEndpoint(_ slider: XCUIElement, maximum: Bool) {
+        let frame = slider.frame
+        let inset = frame.height / (2 * frame.width)
+        let thumb = inset + CGFloat(slider.normalizedSliderPosition) * (1 - 2 * inset)
+        let start = slider.coordinate(withNormalizedOffset: CGVector(dx: thumb, dy: 0.5))
+        // Drag past the edge to account for the initial travel before the thumb moves.
+        let edge = slider.coordinate(withNormalizedOffset: CGVector(dx: maximum ? 1 : 0, dy: 0.5))
+        let end = edge.withOffset(CGVector(dx: (maximum ? 1 : -1) * frame.height * 1.5, dy: 0))
+        start.press(forDuration: 0.25, thenDragTo: end,
+                    withVelocity: XCUIGestureVelocity(rawValue: 130), thenHoldForDuration: 0.35)
+    }
+
     @MainActor
     func testMetalPilot() {
         let app = XCUIApplication()
@@ -185,10 +201,10 @@ final class SiloDemoUITests: XCTestCase {
         capture("Pilot effects")
         let lines = app.sliders["pilot.lines"]
         XCTAssertTrue(lines.isHittable)
-        lines.adjust(toNormalizedSliderPosition: 0)
+        dragToEndpoint(lines, maximum: false)
         XCTAssertEqual(lines.normalizedSliderPosition, 0, accuracy: 0.02)
         capture("Pilot plain type")
-        lines.adjust(toNormalizedSliderPosition: 1)
+        dragToEndpoint(lines, maximum: true)
         XCTAssertEqual(lines.normalizedSliderPosition, 1, accuracy: 0.02)
         app.segmentedControls["scenario"].buttons["Record"].tap()
         app.segmentedControls["scenario"].buttons["Pilot"].tap()
@@ -283,6 +299,83 @@ extension SiloDemoUITests {
         XCTAssertTrue(find.wait(for: \.frame, toEqual: original, timeout: 6))
         app.buttons["judicial.option.1"].tap()
         XCTAssertFalse(app.buttons["judicial.option.1"].exists)
+    }
+
+    @MainActor
+    func testJudicialKeyboard() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["--judicial"]
+        app.launch()
+        func button(_ id: String) -> XCUIElement { app.buttons["judicial." + id] }
+        let field = app.textFields["judicial.query"]
+        XCTAssertTrue(button("find").waitForExistence(timeout: 6))
+        app.typeKey(.tab, modifierFlags: [])
+        capture("Keyboard entry")
+        XCTAssertTrue(button("clear").waitForExistence(timeout: 3))
+        app.typeKey(.tab, modifierFlags: [])
+        capture("Keyboard clear")
+        XCTAssertTrue(button("clear").exists)
+        app.typeKey(.tab, modifierFlags: .shift)
+        field.typeText("mara")
+        XCTAssertFalse(button("file.42-062").exists)
+        app.typeKey(.tab, modifierFlags: [])
+        app.typeKey(.space, modifierFlags: []) // Clear and return to the editor.
+        XCTAssertTrue(button("file.42-062").waitForExistence(timeout: 3))
+        field.typeText("ellis")
+        app.typeKey(.tab, modifierFlags: [])
+        app.typeKey(.tab, modifierFlags: [])
+        capture("Keyboard levels")
+        XCTAssertEqual(field.value as? String, "ellis")
+        app.typeKey(.space, modifierFlags: [])
+        capture("Keyboard menu")
+        XCTAssertTrue(button("option.1").waitForExistence(timeout: 3))
+        app.typeKey(.tab, modifierFlags: [])
+        capture("Keyboard option")
+        // A newline synthesizes the hardware Return key on iOS.
+        app.typeKey("\n", modifierFlags: [])
+        capture("Keyboard chosen")
+        XCTAssertFalse(button("option.1").exists)
+        XCTAssertTrue(button("reset").exists)
+        app.typeKey(.space, modifierFlags: [])
+        XCTAssertTrue(button("option.1").exists)
+        // From the selected second band, pass the two remaining choices to CLOSE.
+        for _ in 0..<3 { app.typeKey(.tab, modifierFlags: []) }
+        app.typeKey(.space, modifierFlags: [])
+        XCTAssertFalse(button("option.1").exists)
+    }
+
+    @MainActor
+    func testJudicialKeyboardDossier() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["--judicial"]
+        app.launch()
+        func button(_ id: String) -> XCUIElement { app.buttons["judicial." + id] }
+        XCTAssertTrue(button("find").waitForExistence(timeout: 6))
+        // Search, clear, level, order, first visible record.
+        for _ in 0..<5 { app.typeKey(.tab, modifierFlags: []) }
+        capture("Keyboard record")
+        app.typeKey(.space, modifierFlags: [])
+        XCTAssertTrue(button("key.1").waitForExistence(timeout: 3))
+        capture("Keyboard keypad")
+        for digit in "142061" { app.typeKey(String(digit), modifierFlags: []) }
+        XCTAssertTrue(button("close").waitForExistence(timeout: 3))
+        let log = app.descendants(matching: .any)["judicial.log"]
+        app.typeKey(.downArrow, modifierFlags: [])
+        verifyValue("02–07 / 20", on: log)
+        capture("Keyboard log")
+        app.typeKey(.upArrow, modifierFlags: [])
+        verifyValue("01–06 / 20", on: log)
+        app.typeKey(.tab, modifierFlags: []) // CLOSE FILE
+        app.typeKey(.space, modifierFlags: [])
+        XCTAssertTrue(button("file.42-061").waitForExistence(timeout: 3))
+        capture("Keyboard restored")
+        app.typeKey(.space, modifierFlags: [])
+        XCTAssertTrue(button("key.1").waitForExistence(timeout: 3))
+        app.typeKey(.tab, modifierFlags: .shift) // RESULTS
+        app.typeKey(.space, modifierFlags: [])
+        XCTAssertTrue(button("file.42-061").waitForExistence(timeout: 3))
     }
 
     @MainActor

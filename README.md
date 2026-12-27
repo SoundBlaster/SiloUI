@@ -14,6 +14,10 @@
 
 Выберите запись или найдите `Ellis`. Фильтр по уровням и сортировка раскрываются под полем поиска. Список можно прокручивать пальцем и перелистывать кнопками. Тестовый код **142061** открывает досье. Это имитация интерфейса на локальных вымышленных данных. При закрытии карточки запрос и положение списка сохраняются.
 
+С аппаратной клавиатурой нажмите Tab для входа в поиск. Tab и Shift+Tab перемещают янтарные уголки между элементами. Пробел или Return открывает запись. Введите `142061` цифрами, прокрутите журнал клавишами ↓ и ↑, затем нажмите Tab и пробел для закрытия досье. Фокус вернётся на выбранную запись.
+
+Снимки 0.3 с симулятора iPhone Air · [Фокус в журнале](Previews/JudicialLogFocus.png) · [Возврат к записи](Previews/JudicialFocus.png)
+
 Снимки 0.2 с симулятора iPhone Air · [Каталог](Previews/JudicialDirectory.png) · [После поворота](Previews/JudicialWide.png) · [Клавиатура](Previews/JudicialKeypad.png) · [Досье](Previews/JudicialDetail.png)
 
 ### Pilot · Canvas и ZeroKit
@@ -56,7 +60,7 @@
 | [SiloZeroKit](Packages/SiloZeroKit) | Metal-поверхность, компоновка глифов, текстуры и ореол |
 | [SiloPhosphor](Packages/SiloPhosphor) | Выборочное послесвечение, возбуждение и проход луча |
 | [SiloComponents](Packages/SiloComponents) | Стеки, выравнивание, отступы, панели, текст, кнопки, поля, прогресс и прокрутка |
-| [SiloInteraction](Packages/SiloInteraction) | Модель событий и hit testing. В том же пакете доступен адаптер `SiloSwiftUI` для нативного ввода |
+| [SiloInteraction](Packages/SiloInteraction) | Модель событий, hit testing и клавиатурный фокус. В том же пакете доступен адаптер `SiloSwiftUI` для нативного ввода |
 | [JudicialFeature](Demo/LocalPackages/JudicialFeature) | Каталог, поиск, сортировка и переходы между экранами |
 | [CitizenRecordFeature](Demo/LocalPackages/CitizenRecordFeature) | Карточка, журнал и общая позиция прокрутки |
 | [MessagePreviewFeature](Demo/LocalPackages/MessagePreviewFeature) | Содержимое уведомления, фазы и управление воспроизведением |
