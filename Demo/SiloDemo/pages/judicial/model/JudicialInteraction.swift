@@ -62,7 +62,7 @@ struct JudicialInteraction {
         default: break
         }
         switch id {
-        case "clear": return "find"
+        case "clear": return "query"
         case "reset": return "levels"
         case "levels" where directory.menu == .band:
             return "option.\(Directory.Band.allCases.firstIndex(of: directory.band) ?? 0)"

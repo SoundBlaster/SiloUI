@@ -71,7 +71,11 @@ private func map(for state: JudicialInteraction) -> SiloInteractionMap {
     let clear = try #require(map(for: state).focusTarget(from: "query", moving: .forward))
     #expect(clear.id == "clear")
     state.handle(.focusChanged(id: clear.id))
-    #expect(map(for: state).activation(of: clear.id) != nil)
+    let cleared = state.handle(try #require(map(for: state).activation(of: clear.id)))
+    #expect(cleared == .focus("query"))
+    let restored = try #require(map(for: state).focusChange(to: "query"))
+    state.handle(restored)
+    #expect(state.focusedID == "query")
     state.handle(.focusChanged(id: nil))
     #expect(map(for: state).focusChange(to: clear.id) == nil)
 }

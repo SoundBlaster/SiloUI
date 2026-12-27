@@ -302,6 +302,11 @@ extension SiloDemoUITests {
         capture("Keyboard clear")
         XCTAssertTrue(button("clear").exists)
         app.typeKey(.tab, modifierFlags: .shift)
+        field.typeText("mara")
+        XCTAssertFalse(button("file.42-062").exists)
+        app.typeKey(.tab, modifierFlags: [])
+        app.typeKey(.space, modifierFlags: []) // Clear and return to the editor.
+        XCTAssertTrue(button("file.42-062").waitForExistence(timeout: 3))
         field.typeText("ellis")
         app.typeKey(.tab, modifierFlags: [])
         app.typeKey(.tab, modifierFlags: [])
