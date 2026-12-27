@@ -94,6 +94,11 @@ public struct SiloInteractionLayer: View {
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
             keyboardVisible = true
         }
+        // iPadOS can dismiss the accessory bar and keyboard separately. A second
+        // willHide after didHide means the editor is still resigning focus.
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            keyboardVisible = true
+        }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidHideNotification)) { _ in
             keyboardVisible = false
             guard focus.wrappedValue == nil, let next = pendingFocus else { return }
