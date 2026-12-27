@@ -17,6 +17,7 @@ public struct SiloInteractionLayer: View {
 
     @Environment(\.scenePhase) private var scenePhase
     @State private var drag = SiloDragSession()
+    @State private var pointerScroll = SiloDragSession(source: .indirectScroll)
     @GestureState private var recognizingDrag = false
     @State private var pendingFocus: String?
     @State private var keyboardVisible = false
@@ -91,6 +92,16 @@ public struct SiloInteractionLayer: View {
         .onKeyPress(keys: Set([.tab, .return, .space, .upArrow, .downArrow]).union(shortcuts.keys),
                     phases: .down, action: handleKey)
         #if os(iOS)
+        .siloPointerScroll(accepts: { map.hitTest($0, for: .scroll) != nil }) { phase, start, translation in
+            switch phase {
+            case .began, .changed:
+                send(pointerScroll.changed(from: start, translation: translation, in: map))
+            case .ended:
+                send(pointerScroll.ended(translation: translation, in: map))
+            case .cancelled:
+                send(pointerScroll.cancel())
+            }
+        }
         // Designed for iPad can insert a literal Tab before onKeyPress runs.
         // Bind the shortcut only while this editor has a destination inside the surface.
         .background {
@@ -136,6 +147,7 @@ public struct SiloInteractionLayer: View {
             if let id = focus.wrappedValue, map.focusChange(to: id) == nil { focus.wrappedValue = nil }
             send(press.reconcile(in: map))
             send(drag.reconcile(in: map))
+            send(pointerScroll.reconcile(in: map))
         }
         // SwiftUI resets GestureState on cancellation, even when onEnded is skipped.
         .onChange(of: recognizingDrag) { if !recognizingDrag { send(drag.cancel()) } }
@@ -143,6 +155,7 @@ public struct SiloInteractionLayer: View {
             if scenePhase != .active {
                 send(press.end())
                 send(drag.cancel())
+                send(pointerScroll.cancel())
             }
         }
         .onDisappear {
@@ -150,6 +163,7 @@ public struct SiloInteractionLayer: View {
             keyboardVisible = false
             send(press.end())
             send(drag.cancel())
+            send(pointerScroll.cancel())
             if focus.wrappedValue != nil { _ = handleEvent(.focusChanged(id: nil)) }
             focus.wrappedValue = nil
         }

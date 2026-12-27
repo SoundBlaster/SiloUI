@@ -135,7 +135,7 @@ struct JudicialInteraction {
             dragOrigin = (id, position)
         }
         guard let origin = dragOrigin, origin.id == id else { return }
-        let track = drag.start.x > drag.frame.maxX - 20
+        let track = drag.source == .direct && drag.start.x > drag.frame.maxX - 20
         let translation = drag.translation.height
         let height = id == "log" ? drag.frame.height / CGFloat(log.capacity) : JudicialScene.rowHeight
         let count = id == "log" ? log.count : directory.matches.count

@@ -63,6 +63,35 @@ private func map(for state: JudicialInteraction) -> SiloInteractionMap {
 }
 
 @MainActor
+@Test(arguments: ["records", "log"])
+func judicialPointerScrollMovesContentEvenOverTheTrack(id: String) throws {
+    var state = JudicialInteraction(citizens: AppDependencies.bootstrap().citizens)
+    if id == "log" {
+        state.handle(.activate(id: "file.42-061"))
+        for digit in Directory.demoCode { state.handle(.activate(id: "key.\(digit)")) }
+    }
+    let frame = try #require(map(for: state).targets.first { $0.id == id }?.frame)
+    let rowHeight = id == "log" ? frame.height / CGFloat(state.log.capacity) : JudicialScene.rowHeight
+    let start = CGPoint(x: frame.maxX - 4, y: frame.minY + 1)
+    var session = SiloDragSession(source: .indirectScroll)
+    func scroll(by rows: CGFloat) throws {
+        // The very first delta can already move past the top of the viewport.
+        let offset = CGSize(width: 0, height: -rows * rowHeight)
+        let first = session.changed(from: start, translation: offset, in: map(for: state))
+        state.handle(try #require(first))
+        let last = session.ended(translation: offset, in: map(for: state))
+        state.handle(try #require(last))
+    }
+    try scroll(by: 3)
+    #expect(state.directory.position == (id == "records" ? 3 : 0))
+    #expect(state.log.position == (id == "log" ? 3 : 0))
+    try scroll(by: -5)
+    #expect(state.directory.position == 0)
+    #expect(state.log.position == 0)
+    #expect(state.deceleration == nil)
+}
+
+@MainActor
 @Test func judicialRetainsTheSearchActionAcrossAnEmptyFieldHandoff() throws {
     var state = JudicialInteraction(citizens: AppDependencies.bootstrap().citizens)
     let initial = map(for: state)

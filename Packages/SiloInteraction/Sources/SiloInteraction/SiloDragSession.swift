@@ -6,11 +6,12 @@ import SiloComponents
 public struct SiloDragSession: Sendable {
     private struct Capture: Sendable {
         let target: SiloLayout.Target
+        let source: SiloDrag.Source
         let start: CGPoint
         var translation: CGSize
 
         func event(_ phase: SiloDrag.Phase, velocity: CGSize = .zero) -> SiloEvent {
-            .drag(id: target.id, value: SiloDrag(phase: phase, frame: target.frame,
+            .drag(id: target.id, value: SiloDrag(phase: phase, source: source, frame: target.frame,
                                                  start: start, translation: translation, velocity: velocity))
         }
 
@@ -29,8 +30,11 @@ public struct SiloDragSession: Sendable {
     }
 
     private var state = State.idle
+    private let source: SiloDrag.Source
 
-    public init() {}
+    public init(source: SiloDrag.Source = .direct) {
+        self.source = source
+    }
 
     /// The first recognized sample selects a viewport once, even if the finger leaves its bounds.
     public mutating func changed(from start: CGPoint, translation: CGSize, in map: SiloInteractionMap) -> SiloEvent? {
@@ -41,7 +45,7 @@ public struct SiloDragSession: Sendable {
                 state = .ignored
                 return nil
             }
-            let capture = Capture(target: target, start: start, translation: translation)
+            let capture = Capture(target: target, source: source, start: start, translation: translation)
             state = .captured(capture)
             return capture.event(.began)
         case .captured(var capture):
