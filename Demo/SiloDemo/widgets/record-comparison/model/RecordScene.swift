@@ -4,21 +4,21 @@ import SiloCore
 
 enum RecordScene {
     static func make(_ record: CitizenRecord, layout: RecordLayout, portrait: SceneImage?) -> Scene {
-        var scene = identity(record)
+        var scene = identity(record, size: layout.size)
         if let portrait {
             scene.draw(.image(portrait, in: RecordLayout.photo.insetBy(dx: 1, dy: 1)), ink: .highlight)
         }
         scene.draw(.text(layout.rangeLabel, in: CGRect(x: 250, y: 88, width: 95, height: 19),
                          size: 11, alignment: .trailing), ink: .phosphor, typography: .terminal)
-        scene.append(entries(record, layout: layout), at: RecordLayout.entries.origin)
+        scene.append(entries(record, layout: layout), at: layout.entries.origin)
         return scene
     }
 
     /// Fixed lines and fields never depend on the position of the log.
-    static func identity(_ record: CitizenRecord) -> Scene {
-        var scene = Scene(size: RecordLayout.size)
+    static func identity(_ record: CitizenRecord, size: CGSize = RecordLayout.size) -> Scene {
+        var scene = Scene(size: size)
         scene.draw(.fill(CGRect(origin: .zero, size: scene.size)), ink: .background)
-        let frame = CGRect(x: 5, y: 4, width: 350, height: 225)
+        let frame = CGRect(x: 5, y: 4, width: 350, height: size.height - 9)
         scene.draw(.outline(frame, width: 0.8), ink: .phosphor, intensity: 0.55)
         scene.draw(.fill(CGRect(x: 5, y: 4, width: 266, height: 17)), ink: .phosphor, intensity: 0.87)
         scene.draw(.text("CITIZEN RECORD", in: CGRect(x: 15, y: 4, width: 140, height: 17),
@@ -51,7 +51,7 @@ enum RecordScene {
 
     /// Emit only rows that intersect the viewport, including the two partial edge rows.
     static func entries(_ record: CitizenRecord, layout: RecordLayout) -> Scene {
-        var scene = Scene(size: RecordLayout.entries.size)
+        var scene = Scene(size: layout.entries.size)
         let height = layout.rowHeight
         let compact = layout.scroll.density == .compact
         for index in layout.scroll.visible {
@@ -65,6 +65,7 @@ enum RecordScene {
             scene.draw(.text(entry.note, in: text, size: compact ? 15 : 18, alignment: .leading),
                        ink: .highlight)
         }
+        guard layout.scroll.limit > 0 else { return scene }
         scene.draw(.hatch(CGRect(x: 346, y: 0, width: 5, height: scene.size.height), spacing: 4),
                    ink: .phosphor, intensity: 0.7)
         scene.draw(.fill(layout.thumb), ink: .phosphor)

@@ -47,3 +47,16 @@ func smallListsHaveNoPhantomRows(count: Int) {
     #expect(scroll.thumbTop == 0)
     #expect(scroll.visible == 0..<count)
 }
+
+@Test func resizingTheLogClampsScrollAndRestoresTheSelectedDensity() {
+    var scroll = RecordScroll(count: 20)
+    scroll.step(14)
+    scroll.setCapacity(10)
+    #expect(scroll.visible == 10..<20)
+    #expect(scroll.thumbTop == 0.5)
+    scroll.setCapacity(30)
+    #expect(scroll.visible == 0..<20)
+    #expect(scroll.limit == 0)
+    scroll.setDensity(.compact)
+    #expect(scroll.visible == 0..<6)
+}

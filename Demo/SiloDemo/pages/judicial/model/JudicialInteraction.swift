@@ -11,6 +11,22 @@ struct JudicialInteraction {
     private(set) var pressedID: String?
     private(set) var deceleration: Deceleration?
     private var dragOrigin: (id: String, row: Double)?
+    private var extraHeight: CGFloat = 0
+
+    mutating func fit(height: CGFloat) {
+        let extra = max(0, height - JudicialScene.baseHeight)
+        guard extra != extraHeight else { return }
+        stopScrolling()
+        dragOrigin = nil
+        extraHeight = extra
+        directory.setPageSize(8 + Int(extra / JudicialScene.rowHeight))
+        log.setCapacity(logCapacity)
+    }
+
+    private var logCapacity: Int {
+        min(max(6, log.count), 6 + Int(extraHeight / 24))
+    }
+    private var recordLayout: RecordLayout { RecordLayout(scroll: log, extraHeight: extraHeight) }
 
     struct Deceleration: Equatable {
         let id: String
@@ -23,7 +39,7 @@ struct JudicialInteraction {
 
     func scrollValue(_ id: String) -> String {
         switch id {
-        case "log": RecordLayout(scroll: log).rangeLabel
+        case "log": recordLayout.rangeLabel
         case "records": "\(directory.visible.lowerBound + 1)–\(directory.visible.upperBound) / \(directory.matches.count)"
         default: ""
         }
@@ -126,7 +142,7 @@ struct JudicialInteraction {
         if drag.phase == .cancelled {
             next = position
         } else if id == "log" {
-            next = RecordLayout(scroll: log).draggedPosition(from: origin.row, translation: translation, track: track)
+            next = recordLayout.draggedPosition(from: origin.row, translation: translation, track: track)
         } else {
             let delta = track ? translation * Double(directory.matches.count) / drag.frame.height
                               : -translation / JudicialScene.rowHeight
@@ -137,7 +153,7 @@ struct JudicialInteraction {
         dragOrigin = nil
 
         let row = id == "log" ? log.position : directory.position
-        let height = id == "log" ? RecordLayout(scroll: log).rowHeight : JudicialScene.rowHeight
+        let height = id == "log" ? recordLayout.rowHeight : JudicialScene.rowHeight
         let limit = id == "log" ? log.limit : directory.limit
         if drag.phase == .ended, allowsInertia, !track,
            let motion = SiloRowDeceleration(position: row, velocity: -drag.velocity.height / height, limit: limit) {
@@ -170,7 +186,10 @@ struct JudicialInteraction {
             } else if let n = Int(parts[1]) {
                 if parts[0] == "key" {
                     directory.enter(n)
-                    if case let .detail(person) = directory.page { log = RecordScroll(count: person.log.count) }
+                    if case let .detail(person) = directory.page {
+                        log = RecordScroll(count: person.log.count)
+                        log.setCapacity(logCapacity)
+                    }
                 } else if parts[0] == "option" {
                     if directory.menu == .band, Directory.Band.allCases.indices.contains(n) {
                         directory.filter(Directory.Band.allCases[n])

@@ -22,7 +22,7 @@ struct RecordPage: View {
             let inset: CGFloat = compact ? 6 : 12
             let widthLimit: CGFloat = compact
                 ? max(400, (proxy.size.height - 135) * (360.0 / 234.0) * 2 + 18)
-                : (wide ? 1000 : 480)
+                : (wide ? .infinity : 480)
             let width = min(proxy.size.width - 38, widthLimit)
             ScrollView {
                 VStack(spacing: compact ? 10 : 18) {

@@ -64,3 +64,18 @@ private func sample() -> Directory {
     directory.back()
     #expect(directory.visible == 10..<18)
 }
+
+@Test func resizingTheWindowPreservesTheInspectedRowAndMenuBudget() {
+    var directory = sample()
+    directory.setPageSize(20)
+    #expect(directory.visible == 0..<18)
+    directory.toggle(.order)
+    #expect(directory.capacity == 16)
+    directory.dismissMenu()
+    directory.open(number: "45-117")
+    directory.setPageSize(8)
+    directory.back()
+    #expect(directory.visible == 10..<18)
+    directory.setPageSize(13)
+    #expect(directory.visible == 5..<18)
+}

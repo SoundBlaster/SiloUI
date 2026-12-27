@@ -33,7 +33,8 @@ public struct Directory: Sendable {
 
     public enum Menu: Sendable { case band, order }
     public static let demoCode = "142061"
-    public var capacity: Int { menu == nil ? 8 : 4 }
+    private var pageSize = 8
+    public var capacity: Int { pageSize - (menu == nil ? 0 : 4) }
     public let citizens: [CitizenRecord]
     public private(set) var page = Page.results
     public private(set) var matches: [CitizenRecord]
@@ -55,6 +56,19 @@ public struct Directory: Sendable {
 
     public var visible: Range<Int> {
         Int(position)..<min(matches.count, Int(ceil(position)) + capacity)
+    }
+
+    /// The menu occupies four rows. Keep the inspected file visible across window resizes.
+    public mutating func setPageSize(_ rows: Int) {
+        pageSize = max(5, rows)
+        move(to: position)
+        switch page {
+        case .results: break
+        case let .keypad(person), let .detail(person):
+            if let index = matches.firstIndex(where: { $0.number == person.number }) {
+                move(to: min(Double(index), max(position, Double(index + 1 - capacity))))
+            }
+        }
     }
 
     public mutating func move(to row: Double) {

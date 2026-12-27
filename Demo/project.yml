@@ -51,6 +51,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: ru.egormerkushev.SiloUI.Demo
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: YES
         INFOPLIST_KEY_CFBundleDisplayName: SiloUI
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES

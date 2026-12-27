@@ -19,6 +19,7 @@ public struct SiloInteractionLayer: View {
     @State private var drag = SiloDragSession()
     @GestureState private var recognizingDrag = false
     @State private var pendingFocus: String?
+    @State private var keyboardVisible = false
     @State private var press = SiloPressSession()
     @GestureState private var contact = Contact.idle
     private static let dragDistance: CGFloat = 6
@@ -89,7 +90,23 @@ public struct SiloInteractionLayer: View {
         }
         .onKeyPress(keys: Set([.tab, .return, .space, .upArrow, .downArrow]).union(shortcuts.keys),
                     phases: .down, action: handleKey)
-        .onChange(of: focus.wrappedValue) { _, id in
+        #if os(iOS)
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            keyboardVisible = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidHideNotification)) { _ in
+            keyboardVisible = false
+            guard focus.wrappedValue == nil, let next = pendingFocus else { return }
+            pendingFocus = nil
+            if scenePhase == .active, map.focusChange(to: next) != nil { focus.wrappedValue = next }
+            else { send(.focusChanged(id: nil)) }
+        }
+        #endif
+        .onChange(of: focus.wrappedValue) { previous, id in
+            // iPadOS can reset focus during keyboard dismissal. Complete this transfer
+            // once the keyboard leaves, keeping the next target in the layout.
+            if id == nil, pendingFocus != nil, keyboardVisible,
+               map.targets.contains(where: { $0.id == previous && $0.role == .textField }) { return }
             let next = pendingFocus
             pendingFocus = nil
             if id == nil, let next, map.focusChange(to: next) != nil {
@@ -114,6 +131,7 @@ public struct SiloInteractionLayer: View {
         }
         .onDisappear {
             pendingFocus = nil
+            keyboardVisible = false
             send(press.end())
             send(drag.cancel())
             if focus.wrappedValue != nil { _ = handleEvent(.focusChanged(id: nil)) }

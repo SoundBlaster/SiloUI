@@ -51,6 +51,14 @@ jobs:
             echo "::endgroup::"
           done
 
+      - name: Build SiloDemo for My Mac (Designed for iPad)
+        working-directory: Demo
+        run: |
+          xcodebuild build -quiet -project SiloDemo.xcodeproj -scheme SiloDemo \
+            -configuration Release -destination 'platform=macOS,arch=arm64,name=My Mac' \
+            -onlyUsePackageVersionsFromResolvedFile -disableAutomaticPackageResolution \
+            CODE_SIGNING_ALLOWED=NO
+
       - name: Run SiloDemo unit and UI tests
         id: ios
         working-directory: Demo

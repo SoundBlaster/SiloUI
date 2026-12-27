@@ -269,6 +269,14 @@ final class SiloDemoUITests: XCTestCase {
 }
 
 extension SiloDemoUITests {
+    /// The portrait iPad can display the entire demo data set without scrolling.
+    @MainActor
+    private func prepareScrollableRegistry() {
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        addTeardownBlock { await MainActor.run { XCUIDevice.shared.orientation = .portrait } }
+    }
+
     @MainActor
     func testJudicialReflowsOnRotation() {
         continueAfterFailure = false
@@ -281,24 +289,56 @@ extension SiloDemoUITests {
         let find = app.buttons["judicial.find"]
         XCTAssertTrue(find.waitForExistence(timeout: 6))
         let original = find.frame
+        let isPad = UIDevice.current.userInterfaceIdiom == .pad
+        if isPad {
+            let row = app.buttons["judicial.file.42-061"]
+            let rowFrame = row.frame
+            capture("Judicial portrait")
+            row.tap()
+            let first = app.buttons["judicial.key.1"]
+            XCTAssertTrue(first.waitForExistence(timeout: 3))
+            if app.frame.width >= 798 {
+                XCTAssertGreaterThan(first.frame.minX, rowFrame.maxX)
+                XCTAssertFalse(row.exists)
+            }
+            for digit in "142061" { app.buttons["judicial.key." + String(digit)].tap() }
+            let close = app.buttons["judicial.close"]
+            XCTAssertTrue(close.waitForExistence(timeout: 3))
+            capture("Judicial portrait dossier")
+            close.tap()
+            XCTAssertTrue(row.wait(for: \.frame, toEqual: rowFrame, timeout: 3))
+        }
+        let initialWidth = field.frame.width
         let wide = NSPredicate { object, _ in
             guard let field = object as? XCUIElement else { return false }
-            return abs(field.frame.width - 530) < 1
+            return isPad ? field.frame.width > initialWidth : abs(field.frame.width - 530) < 1
         }
         XCUIDevice.shared.orientation = .landscapeLeft
         let expanded = XCTNSPredicateExpectation(predicate: wide, object: field)
         let result = XCTWaiter.wait(for: [expanded], timeout: 6)
         capture("Judicial wide")
         XCTAssertEqual(result, .completed)
-        XCTAssertEqual(field.frame.width, 530, accuracy: 1)
-        XCTAssertEqual(find.frame.width, 48, accuracy: 1)
-        XCTAssertEqual(field.frame.maxX + 6, find.frame.minX, accuracy: 1)
+        let scale = isPad ? find.frame.width / 48 : 1
+        XCTAssertGreaterThanOrEqual(scale, 1)
+        if !isPad { XCTAssertEqual(find.frame.width, 48, accuracy: 1) }
+        XCTAssertEqual(field.frame.maxX + 6 * scale, find.frame.minX, accuracy: 1)
         app.buttons["judicial.order"].tap()
         XCTAssertTrue(app.buttons["judicial.option.1"].waitForExistence(timeout: 3))
         XCUIDevice.shared.orientation = .portrait
         XCTAssertTrue(find.wait(for: \.frame, toEqual: original, timeout: 6))
         app.buttons["judicial.option.1"].tap()
         XCTAssertFalse(app.buttons["judicial.option.1"].exists)
+    }
+
+    /// On iPad the first Tab can enter the window before focus reaches its first field.
+    @MainActor
+    private func tabIntoRegistry(_ app: XCUIApplication) {
+        let clear = app.buttons["judicial.clear"]
+        app.typeKey(.tab, modifierFlags: [])
+        if UIDevice.current.userInterfaceIdiom == .pad, !clear.waitForExistence(timeout: 1.5) {
+            app.typeKey(.tab, modifierFlags: [])
+        }
+        XCTAssertTrue(clear.waitForExistence(timeout: 3))
     }
 
     @MainActor
@@ -310,9 +350,8 @@ extension SiloDemoUITests {
         func button(_ id: String) -> XCUIElement { app.buttons["judicial." + id] }
         let field = app.textFields["judicial.query"]
         XCTAssertTrue(button("find").waitForExistence(timeout: 6))
-        app.typeKey(.tab, modifierFlags: [])
+        tabIntoRegistry(app)
         capture("Keyboard entry")
-        XCTAssertTrue(button("clear").waitForExistence(timeout: 3))
         app.typeKey(.tab, modifierFlags: [])
         capture("Keyboard clear")
         XCTAssertTrue(button("clear").exists)
@@ -348,13 +387,15 @@ extension SiloDemoUITests {
     @MainActor
     func testJudicialKeyboardDossier() {
         continueAfterFailure = false
+        prepareScrollableRegistry()
         let app = XCUIApplication()
         app.launchArguments = ["--judicial"]
         app.launch()
         func button(_ id: String) -> XCUIElement { app.buttons["judicial." + id] }
         XCTAssertTrue(button("find").waitForExistence(timeout: 6))
-        // Search, clear, level, order, first visible record.
-        for _ in 0..<5 { app.typeKey(.tab, modifierFlags: []) }
+        tabIntoRegistry(app)
+        // Clear, level, order, first visible record.
+        for _ in 0..<4 { app.typeKey(.tab, modifierFlags: []) }
         capture("Keyboard record")
         app.typeKey(.space, modifierFlags: [])
         XCTAssertTrue(button("key.1").waitForExistence(timeout: 3))
@@ -405,6 +446,7 @@ extension SiloDemoUITests {
     @MainActor
     func testJudicialGestures() {
         continueAfterFailure = false
+        prepareScrollableRegistry()
         let app = XCUIApplication()
         app.launchArguments = ["--judicial"]
         app.launch()
@@ -437,6 +479,7 @@ extension SiloDemoUITests {
     @MainActor
     func testJudicial() {
         continueAfterFailure = false
+        prepareScrollableRegistry()
         let app = XCUIApplication()
         app.launch()
         app.segmentedControls["scenario"].buttons["Judicial"].tap()
