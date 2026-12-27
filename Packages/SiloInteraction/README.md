@@ -19,11 +19,13 @@
 | Событие | Кто отправляет | Что получает приложение |
 |---|---|---|
 | `activate(id:)` | Кнопка, в том числе через accessibility | ID команды |
+| `pressChanged(id:)` | Касание видимой кнопки | ID нажатой кнопки. При отпускании или отмене — `nil` |
+| `interruptScroll(id:)` | Касание движущегося списка | ID области, в которой нужно остановить инерцию |
 | `focusChanged(id:)` | Хост после изменения клавиатурного фокуса | ID кнопки, поля или списка. При выходе — `nil` |
 | `textChanged(id:value:)` | Редактор текста | Новое значение поля целиком |
 | `submit(id:)` | Системная клавиатура | ID подтверждённого поля |
 | `adjust(id:direction:)` | Стрелки или действие accessibility для списка | Один шаг `increment` или `decrement` |
-| `drag(id:value:)` | Распознанный жест | Фаза, видимый прямоугольник, начало и смещение в pt |
+| `drag(id:value:)` | Распознанный жест | Фаза, видимый прямоугольник, начало и смещение в pt, скорость отпускания в pt/s |
 
 ID стабилен для одной команды и уникален в пределах текущей компоновки. Префикс `identifierPrefix` меняет только `accessibilityIdentifier`. ID в событии остаётся прежним. Смысл команды, значение поля, единицы прокрутки и переходы между экранами определяет приложение.
 
@@ -40,6 +42,7 @@ import SwiftUI
 
 struct SearchPanel: View {
     @State private var query = ""
+    @State private var pressedID: String?
     @FocusState private var focus: String?
 
     var body: some View {
@@ -50,7 +53,7 @@ struct SearchPanel: View {
             }
         }
         ZStack(alignment: .topLeading) {
-            SiloSurface(scene: layout.scene(focusedOn: focus))
+            SiloSurface(scene: layout.scene(focusedOn: focus, pressed: pressedID))
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
             SiloInteractionLayer(
@@ -58,6 +61,7 @@ struct SearchPanel: View {
                 submitLabel: .search, text: { _ in query },
                 handleEvent: { event in
                     switch event {
+                    case .pressChanged(let id): pressedID = id
                     case .activate("find"): return .focus("query")
                     case .textChanged("query", let value): query = value
                     case .submit("query"): return .focus(nil)
@@ -94,7 +98,7 @@ struct SearchPanel: View {
 
 `layout.scene(focusedOn:)` добавляет янтарные уголки в пределах видимой части цели. Геометрия и hit testing остаются прежними. При использовании этого индикатора можно отключить стандартную подсветку через `.focusEffectDisabled()`. Для экранов с динамическим составом кнопок стройте сцену по последнему `focusChanged`, как в [JudicialInteraction](../../Demo/SiloDemo/pages/judicial/model/JudicialInteraction.swift).
 
-## Выбор цели без SwiftUI
+## Выбор цели и жест без SwiftUI
 
 ```swift
 import Foundation
@@ -118,15 +122,45 @@ let row = map.hitTest(point, for: .control)
 precondition(row?.id == "b")
 precondition(map.activation(of: "b") == .activate(id: "b"))
 precondition(map.hitTest(point, for: .scroll)?.id == "records")
+var press = SiloPressSession()
+precondition(press.began(at: point, in: map) == .pressChanged(id: "b"))
+precondition(press.end() == .pressChanged(id: nil))
+
+var drag = SiloDragSession()
+let distance = CGSize(width: 0, height: -11)
+_ = drag.changed(from: point, translation: distance, in: map)
+let speed = CGSize(width: 0, height: -220)
+if case let .drag("records", sample) = drag.ended(translation: distance, velocity: speed, in: map) {
+    let motion = SiloRowDeceleration(position: -sample.translation.height / 44,
+                                     velocity: -sample.velocity.height / 44, limit: 1)
+    precondition(motion?.destination == 1)
+    precondition(motion?.position(at: 1) == 1)
+} else {
+    preconditionFailure("Missing drag")
+}
 ```
 
 Передавайте `layout.targets` целиком в исходном порядке. Координаты касания переведите в логические точки сцены. Карта учитывает обрезку и рассматривает верхнюю область первой. При касании строки `.control` возвращает строку, `.scroll` — ближайший прокручиваемый контейнер. Отдельная кнопка поверх списка перекрывает его. Повторяющиеся ID попадают в `duplicateIDs`. Карта исключает их вместе с содержимым неоднозначных контейнеров. Команда для исчезнувшей цели или чужой роли возвращает `nil`.
+
+### Нажатие
+
+`pressChanged` управляет только внешним видом. Команду выполняйте по `activate`. При переходе от нажатия к перетаскиванию хост снимает подсветку. Клавиатурный фокус при этом может оставаться на другой кнопке. Заливка и левая кромка ограничены видимой частью кнопки и исчезают сразу, даже в режиме `Beam`. [Пример нажатой строки в Judicial](../../Previews/JudicialPressed.png).
+
+Собственный хост передаёт начало касания в `SiloPressSession.began(at:in:deceleratingID:)`, смену карты в `reconcile(in:)`, отпускание, отмену или начало прокрутки в `end()`. Если сессия вернула `interruptScroll`, это касание не должно активировать кнопку под пальцем.
 
 ### Перетаскивание
 
 1. Сохраните один `SiloDragSession` на каждый распознаватель. Передавайте актуальную карту в `changed(from:translation:in:)`. Первый образец выбирает список по начальной точке и отправляет `began`. Смещение уже может быть ненулевым.
 2. В `changed` смещение отсчитывается от начала жеста. Прибавляйте его к позиции на момент захвата. Выход за границу и смена видимых строк сохраняют захват.
 3. При обновлении разметки вызывайте `reconcile(in:)`. Исчезновение цели, смена роли, родителя или видимого прямоугольника дают один `cancelled`. До завершения жеста другой список его не получит.
-4. При отпускании вызовите `ended(translation:in:)` с последним смещением, при системной отмене — `cancel()`. Обработчик страницы решает, как завершить прокрутку. [JudicialInteraction](../../Demo/SiloDemo/pages/judicial/model/JudicialInteraction.swift) выравнивает позицию по ближайшей строке.
+4. При отпускании вызовите `ended(translation:velocity:in:)` с последним смещением и скоростью пальца в pt/s. Пропущенная или некорректная скорость даёт `.zero`. При системной отмене вызовите `cancel()`.
 
-`SiloInteractionLayer` выполняет эти шаги для одного жеста прокрутки. Первая версия поддерживает кнопки, однострочные поля и вертикальные списки. Инерция и озвучивание статического содержимого сцены пока остаются за пределами адаптера.
+`SiloInteractionLayer` выполняет эти шаги для одного жеста прокрутки. Если у вас есть исчерпывающий `switch` по `SiloEvent`, добавьте обработку `pressChanged` и `interruptScroll`.
+
+### Инерция по строкам
+
+1. После `ended` примените последнее смещение. Для вертикального списка переведите скорость пальца в строки в секунду через `-drag.velocity.height / rowHeight`. Передайте текущую позицию, эту скорость и максимальную целую позицию в `SiloRowDeceleration(position:velocity:limit:)`. Например, для 18 записей и 8 видимых строк `limit` равен 10.
+2. При скорости меньше трёх строк в секунду или отсутствии пути модель вернёт `nil`. В этом случае можно сразу округлить позицию. При быстром свайпе модель рассчитывает торможение до целой строки. Вызов `position(at:)` принимает время с момента отпускания в секундах. При достижении `duration` зафиксируйте последнюю позицию и остановите обновления.
+3. На время движения укажите `deceleratingID` в `SiloInteractionLayer`. Первое касание в этой области даёт `interruptScroll` и не открывает строку. Сбросьте инерцию и передайте `nil`. Следующий тап снова активирует кнопку. При изменении состава списка или размеров области также остановите движение.
+
+[JudicialInteraction](../../Demo/SiloDemo/pages/judicial/model/JudicialInteraction.swift) применяет эту модель к реестру и журналу. [JudicialPage](../../Demo/SiloDemo/pages/judicial/ui/JudicialPage.swift) подключает `CADisplayLink` только на время торможения. Ползунок, шаги клавиатуры и VoiceOver работают без инерции. При `Reduce Motion` и в режиме `Instant` палец управляет прокруткой напрямую, а отпускание сразу выравнивает позицию.

@@ -8,7 +8,14 @@ struct JudicialInteraction {
     var directory: Directory
     private(set) var log = RecordScroll(count: 0)
     private(set) var focusedID: String?
+    private(set) var pressedID: String?
+    private(set) var deceleration: Deceleration?
     private var dragOrigin: (id: String, row: Double)?
+
+    struct Deceleration: Equatable {
+        let id: String
+        let motion: SiloRowDeceleration
+    }
 
     init(citizens: [CitizenRecord]) {
         directory = Directory(citizens: citizens)
@@ -23,29 +30,40 @@ struct JudicialInteraction {
     }
 
     @discardableResult
-    mutating func handle(_ event: SiloEvent) -> SiloEventResult {
+    mutating func handle(_ event: SiloEvent, allowsInertia: Bool = true) -> SiloEventResult {
         switch event {
-        case .activate("find"):
-            return .focus("query")
+        case .pressChanged(let id):
+            if id != nil { stopScrolling() }
+            pressedID = id
+        case .interruptScroll(let id):
+            if deceleration?.id == id { stopScrolling() }
+        case .drag(let id, let value):
+            pressedID = nil
+            scroll(id, value, allowsInertia: allowsInertia)
         case .activate(let id):
+            stopScrolling()
+            pressedID = nil
+            if id == "find" { return .focus("query") }
             let page = directory.page
             let menu = directory.menu
             activate(id)
             guard let focusedID, focusedID != "query" else { return .focus(nil) }
             return .focus(destination(after: id, from: page, menu: menu))
         case .focusChanged(let id):
+            // Recycling a row during a flick can release its keyboard focus.
+            if id != nil { stopScrolling() }
             focusedID = id
             if id == "query" { directory.dismissMenu() }
         case .textChanged("query", let value):
+            stopScrolling()
             directory.search(value)
         case .submit("query"):
             return .focus(nil)
         case .adjust(let id, let direction):
+            stopScrolling()
             let step = direction == .increment ? 1 : -1
             if id == "log" { log.step(step) }
             if id == "records" { directory.move(to: directory.position.rounded() + Double(step)) }
-        case .drag(let id, let value):
-            scroll(id, value)
         case .textChanged, .submit:
             break
         }
@@ -76,14 +94,35 @@ struct JudicialInteraction {
         }
     }
 
-    private mutating func scroll(_ id: String, _ drag: SiloDrag) {
+    mutating func advanceScroll(elapsed: TimeInterval) {
+        guard let deceleration else { return }
+        let motion = deceleration.motion
+        move(deceleration.id, to: motion.position(at: elapsed))
+        if elapsed >= motion.duration { self.deceleration = nil }
+    }
+
+    mutating func stopScrolling() {
+        guard let id = deceleration?.id else { return }
+        deceleration = nil
+        move(id, to: (id == "log" ? log.position : directory.position).rounded())
+    }
+
+    private mutating func move(_ id: String, to position: Double) {
+        if id == "log" { log.move(to: position) }
+        else { directory.move(to: position) }
+    }
+
+    private mutating func scroll(_ id: String, _ drag: SiloDrag, allowsInertia: Bool) {
         guard id == "log" || id == "records" else { return }
         let position = id == "log" ? log.position : directory.position
-        if drag.phase == .began { dragOrigin = (id, position) }
+        if drag.phase == .began {
+            deceleration = nil
+            dragOrigin = (id, position)
+        }
         guard let origin = dragOrigin, origin.id == id else { return }
         let track = drag.start.x > drag.frame.maxX - 20
         let translation = drag.translation.height
-        var next: Double
+        let next: Double
         if drag.phase == .cancelled {
             next = position
         } else if id == "log" {
@@ -93,12 +132,19 @@ struct JudicialInteraction {
                               : -translation / JudicialScene.rowHeight
             next = origin.row + delta
         }
-        if drag.phase == .ended || drag.phase == .cancelled {
-            dragOrigin = nil
-            next.round()
+        move(id, to: next)
+        guard drag.phase == .ended || drag.phase == .cancelled else { return }
+        dragOrigin = nil
+
+        let row = id == "log" ? log.position : directory.position
+        let height = id == "log" ? RecordLayout(scroll: log).rowHeight : JudicialScene.rowHeight
+        let limit = id == "log" ? log.limit : directory.limit
+        if drag.phase == .ended, allowsInertia, !track,
+           let motion = SiloRowDeceleration(position: row, velocity: -drag.velocity.height / height, limit: limit) {
+            deceleration = Deceleration(id: id, motion: motion)
+        } else {
+            move(id, to: row.rounded())
         }
-        if id == "log" { log.move(to: next) }
-        else { directory.move(to: next) }
     }
 
     private mutating func activate(_ id: String) {

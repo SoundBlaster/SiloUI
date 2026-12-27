@@ -37,6 +37,23 @@ private func directory(offset: CGFloat = 0, width: CGFloat = 200) -> SiloInterac
     #expect(map.activation(of: "row.0") == nil)
 }
 
+@Test func pressingAClippedRowReleasesOnceWhenItDisappears() {
+    let map = directory(offset: 60)
+    let point = CGPoint(x: 11, y: 55)
+    var press = SiloPressSession()
+    #expect(press.began(at: CGPoint(x: 11, y: 40), in: map) == nil)
+    #expect(press.began(at: point, in: map) == .pressChanged(id: "row.1"))
+    #expect(press.pressedID == "row.1")
+    #expect(press.reconcile(in: map) == nil)
+    #expect(press.reconcile(in: directory(offset: 150)) == .pressChanged(id: nil))
+    #expect(press.pressedID == nil)
+    #expect(press.end() == nil)
+    #expect(press.began(at: point, in: map, deceleratingID: "rows") == .interruptScroll(id: "rows"))
+    #expect(press.end() == nil)
+    #expect(press.began(at: point, in: map) == .pressChanged(id: "row.1"))
+    #expect(press.end() == .pressChanged(id: nil))
+}
+
 @Test func fieldAndAccessibilityActionsRequireMatchingRoles() {
     let map = directory()
     #expect(map.focusChange(to: "query") == .focusChanged(id: "query"))
@@ -71,6 +88,10 @@ private func directory(offset: CGFloat = 0, width: CGFloat = 200) -> SiloInterac
     let overlay = CGPoint(x: 35, y: 40)
     #expect(map.hitTest(overlay, for: .control)?.id == "exit")
     #expect(map.hitTest(overlay, for: .scroll) == nil)
+    var press = SiloPressSession()
+    #expect(press.began(at: inside, in: map, deceleratingID: "outer") == .interruptScroll(id: "outer"))
+    #expect(press.began(at: inside, in: map, deceleratingID: "inner") == .interruptScroll(id: "inner"))
+    #expect(press.began(at: overlay, in: map, deceleratingID: "outer") == .pressChanged(id: "exit"))
 }
 
 @Test func duplicateIDsCannotDispatchToEitherControl() {
@@ -123,7 +144,8 @@ private func directory(offset: CGFloat = 0, width: CGFloat = 200) -> SiloInterac
     #expect(session.reconcile(in: recycled) == nil)
     let moved = session.changed(from: start, translation: CGSize(width: 0, height: -180), in: recycled)
     let last = CGSize(width: 0, height: -205)
-    let end = session.ended(translation: last, in: recycled)
+    let release = CGSize(width: 30, height: -720)
+    let end = session.ended(translation: last, velocity: release, in: recycled)
     guard case let .drag("rows", change) = moved, case let .drag("rows", final) = end else {
         Issue.record("Drag did not survive scrolling")
         return
@@ -132,6 +154,9 @@ private func directory(offset: CGFloat = 0, width: CGFloat = 200) -> SiloInterac
     #expect(change.start == start)
     #expect(final.phase == .ended)
     #expect(final.translation == last)
+    #expect(sample.velocity == .zero)
+    #expect(change.velocity == .zero)
+    #expect(final.velocity == release)
     #expect(session.cancel() == nil)
 }
 
@@ -148,6 +173,7 @@ func staleDragCancelsExactlyOnce(resized: Bool) throws {
         return
     }
     #expect(value.phase == .cancelled)
+    #expect(value.velocity == .zero)
     #expect(session.reconcile(in: replacement) == nil)
     #expect(session.changed(from: start, translation: .zero, in: map) == nil)
     #expect(session.ended(translation: .zero, in: map) == nil)
@@ -202,4 +228,48 @@ func staleDragCancelsExactlyOnce(resized: Bool) throws {
     #expect(map.focusTarget(from: "name", moving: .forward)?.id == "level")
     #expect(map.focusTarget(from: "level", moving: .backward)?.id == "name")
     #expect(map.focusChange(to: "same") == nil)
+}
+
+@Test func invalidReleaseVelocityDoesNotDiscardTheFinalTranslation() {
+    let map = directory()
+    var session = SiloDragSession()
+    _ = session.changed(from: CGPoint(x: 20, y: 65), translation: .zero, in: map)
+    let last = CGSize(width: 12, height: -32)
+    let bad = CGSize(width: 0, height: CGFloat.nan)
+    guard case let .drag(_, drag) = session.ended(translation: last, velocity: bad, in: map) else {
+        Issue.record("Missing end")
+        return
+    }
+    #expect(drag.phase == .ended)
+    #expect(drag.translation == last)
+    #expect(drag.velocity == .zero)
+}
+
+@Test func decelerationIsBoundedAndIndependentOfFrameCadence() throws {
+    let forward = try #require(SiloRowDeceleration(position: 1.25, velocity: 20, limit: 10))
+    #expect(forward.start == 1.25)
+    #expect(forward.destination == 5)
+    #expect(forward.position(at: -1) == forward.start)
+    #expect(forward.position(at: forward.duration) == 5)
+    #expect(forward.position(at: 2) == 5)
+    #expect(forward.position(at: forward.duration / 2) == 4.0625)
+    let sixty = (0...30).map { forward.position(at: Double($0) / 60) }
+    let fast = (0...60).map { forward.position(at: Double($0) / 120) }
+    #expect(sixty == stride(from: 0, through: 60, by: 2).map { fast[$0] })
+    #expect(fast == fast.sorted())
+    let reverse = try #require(SiloRowDeceleration(position: 4.5, velocity: -90, limit: 10))
+    #expect(reverse.destination == 0)
+    #expect(reverse.duration < forward.duration)
+    #expect(reverse.position(at: reverse.duration) == 0)
+    #expect(SiloRowDeceleration(position: 9.75, velocity: 40, limit: 10)?.destination == 10)
+}
+
+@Test func noMomentumForRestBoundariesOrInvalidSamples() {
+    #expect(SiloRowDeceleration(position: 2.6, velocity: 1, limit: 8) == nil)
+    #expect(SiloRowDeceleration(position: 0, velocity: -20, limit: 8) == nil)
+    #expect(SiloRowDeceleration(position: 8, velocity: 20, limit: 8) == nil)
+    #expect(SiloRowDeceleration(position: 0, velocity: 20, limit: 0) == nil)
+    #expect(SiloRowDeceleration(position: 0, velocity: .infinity, limit: 8) == nil)
+    #expect(SiloRowDeceleration(position: .nan, velocity: -20, limit: 8) == nil)
+    #expect(SiloRowDeceleration(position: 5, velocity: -20, limit: .nan) == nil)
 }

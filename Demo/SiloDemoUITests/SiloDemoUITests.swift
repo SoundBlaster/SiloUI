@@ -403,6 +403,35 @@ extension SiloDemoUITests {
     }
 
     @MainActor
+    func testJudicialGestures() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["--judicial"]
+        app.launch()
+        func button(_ id: String) -> XCUIElement { app.buttons["judicial." + id] }
+        let list = app.descendants(matching: .any)["judicial.records"]
+        XCTAssertTrue(list.waitForExistence(timeout: 8))
+        verifyValue("1–8 / 18", on: list)
+
+        // Move three rows, then let go with speed. A direct drag alone cannot
+        // bring the 13th record into the eight-row window.
+        let start = button("file.42-067").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let end = button("file.42-064").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        start.press(forDuration: 0.15, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
+        XCTAssertTrue(button("file.42-073").waitForExistence(timeout: 4), "Visible range: \(String(describing: list.value))")
+        XCTAssertFalse(button("key.1").exists)
+        capture("Gesture flick")
+
+        // A long hold at the end of a drag gives precise positioning.
+        let bottom = list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85))
+        let top = list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15))
+        top.press(forDuration: 0.1, thenDragTo: bottom, withVelocity: .slow, thenHoldForDuration: 0.35)
+        XCTAssertTrue(button("file.42-066").waitForExistence(timeout: 3))
+        button("file.42-066").tap()
+        XCTAssertTrue(button("key.1").waitForExistence(timeout: 3))
+    }
+
+    @MainActor
     func testJudicial() {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -456,7 +485,8 @@ extension SiloDemoUITests {
         button("order").tap()
         button("option.0").tap()
         let row = button("file.42-067")
-        row.press(forDuration: 0.08, thenDragTo: button("file.42-063"))
+        row.press(forDuration: 0.08, thenDragTo: button("file.42-063"),
+                  withVelocity: .slow, thenHoldForDuration: 0.35)
         XCTAssertFalse(mara.exists)
         XCTAssertTrue(button("file.42-071").exists)
         capture("Judicial scrolled")

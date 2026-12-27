@@ -51,9 +51,18 @@ import Testing
     #expect(layout.scene(focusedOn: nil) == layout.scene)
     #expect(layout.scene(focusedOn: "gone") == layout.scene)
 
+    let pressed = layout.scene(focusedOn: "one", pressed: "one")
+    let feedback = pressed.elements.dropFirst(layout.scene.elements.count)
+    #expect(feedback.first?.primitive == .fill(frame))
+    #expect(feedback.suffix(marks.count).elementsEqual(marks))
+    #expect(feedback.allSatisfy { $0.clip == frame && $0.traceID == nil })
+    #expect(layout.scene(focusedOn: nil, pressed: "list") == layout.scene)
+    #expect(layout.scene(focusedOn: nil, pressed: "gone") == layout.scene)
+
     let ambiguous = SiloLayout(size: CGSize(width: 120, height: 44)) {
         SiloButton("First", id: "same")
         SiloButton("Second", id: "same")
     }
     #expect(ambiguous.scene(focusedOn: "same") == ambiguous.scene)
+    #expect(ambiguous.scene(focusedOn: nil, pressed: "same") == ambiguous.scene)
 }

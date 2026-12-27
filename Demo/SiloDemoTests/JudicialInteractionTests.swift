@@ -105,3 +105,87 @@ private func map(for state: JudicialInteraction) -> SiloInteractionMap {
     try activate("close", expecting: "file.42-061")
     #expect(state.focusedID == "file.42-061")
 }
+
+@MainActor
+private func flick(_ state: inout JudicialInteraction, id: String = "records",
+                   track: Bool = false, allowsInertia: Bool = true, cancel: Bool = false) throws {
+    let controls = map(for: state)
+    let frame = try #require(controls.targets.first { $0.id == id }?.frame)
+    var session = SiloDragSession()
+    let start = CGPoint(x: track ? frame.maxX - 4 : frame.midX, y: frame.midY)
+    let delta = CGSize(width: 0, height: track ? 43 : -64.5)
+    let began = session.changed(from: start, translation: delta, in: controls)
+    state.handle(try #require(began))
+    let end = cancel ? session.cancel() : session.ended(translation: delta, velocity: CGSize(width: 0, height: -860),
+                                                         in: map(for: state))
+    state.handle(try #require(end), allowsInertia: allowsInertia)
+}
+
+@MainActor
+@Test func judicialPressYieldsToScrollAndATouchStopsOnlyTheMovingList() throws {
+    var state = JudicialInteraction(citizens: AppDependencies.bootstrap().citizens)
+    state.handle(.focusChanged(id: "levels"))
+    state.handle(.pressChanged(id: "file.42-064"))
+    #expect(state.pressedID == "file.42-064")
+    #expect(state.focusedID == "levels")
+    try flick(&state)
+    #expect(state.pressedID == nil)
+    #expect(state.directory.position == 1.5)
+    let motion = try #require(state.deceleration?.motion)
+    #expect(motion.destination == 6)
+    state.handle(.focusChanged(id: nil))
+    state.advanceScroll(elapsed: motion.duration / 4)
+    let current = state.directory.position
+    #expect(current > 1.5 && current < motion.destination)
+    state.handle(.interruptScroll(id: "log"))
+    #expect(state.deceleration?.id == "records")
+    state.handle(.interruptScroll(id: "records"))
+    state.advanceScroll(elapsed: 1)
+    #expect(state.deceleration == nil)
+    #expect(state.directory.position == current.rounded())
+    #expect(state.directory.page == .results)
+}
+
+@MainActor
+@Test func judicialFlickStopsForCommandsAndRespectsDirectManipulation() throws {
+    var state = JudicialInteraction(citizens: AppDependencies.bootstrap().citizens)
+    try flick(&state, track: true)
+    #expect(state.directory.position == 2)
+    #expect(state.deceleration == nil)
+    try flick(&state, allowsInertia: false)
+    #expect(state.directory.position == 4)
+    #expect(state.deceleration == nil)
+    try flick(&state, cancel: true)
+    #expect(state.directory.position == 6)
+    #expect(state.deceleration == nil)
+    try flick(&state)
+    #expect(state.deceleration != nil)
+    state.handle(.adjust(id: "records", direction: .decrement))
+    state.advanceScroll(elapsed: 1)
+    #expect(state.directory.position == 7)
+    try flick(&state)
+    state.handle(.textChanged(id: "query", value: "ellis"))
+    state.advanceScroll(elapsed: 1)
+    #expect(state.deceleration == nil)
+    #expect(state.directory.position == 0)
+    #expect(state.directory.matches.count == 1)
+    #expect(!map(for: state).targets.contains { $0.id == "records" })
+}
+
+@MainActor
+@Test func judicialLogUsesItsOwnRowHeightAndLeavesTheDirectoryAlone() throws {
+    var state = JudicialInteraction(citizens: AppDependencies.bootstrap().citizens)
+    state.handle(.activate(id: "file.42-061"))
+    for digit in Directory.demoCode { state.handle(.activate(id: "key.\(digit)")) }
+    try flick(&state, id: "log")
+    let active = try #require(state.deceleration)
+    #expect(active.id == "log")
+    #expect(active.motion.destination == 12)
+    state.advanceScroll(elapsed: active.motion.duration)
+    #expect(state.deceleration == nil)
+    #expect(state.scrollValue("log") == "13–18 / 20")
+    #expect(state.directory.position == 0)
+    try flick(&state, id: "log")
+    #expect(state.log.position == state.log.limit)
+    #expect(state.deceleration == nil)
+}

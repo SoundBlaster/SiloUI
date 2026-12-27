@@ -8,9 +8,13 @@ import SwiftUI
 
 struct JudicialPage: View {
     @Environment(\.siloEffects) private var effects
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @State private var interaction: JudicialInteraction
+    @State private var scrollLink: CADisplayLink?
     @FocusState private var focus: String?
 
+    private var allowsInertia: Bool { !reduceMotion && effects.mode != .instant && scenePhase == .active }
     private var directory: Directory { interaction.directory }
     #if DEBUG
     @State private var profile: ProfileRun?
@@ -52,6 +56,14 @@ struct JudicialPage: View {
                     .padding(.vertical, 8)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .onChange(of: size) { interaction.stopScrolling() }
+        }
+        .onChange(of: interaction.deceleration) { updateScrollLink() }
+        .onChange(of: allowsInertia) { if !allowsInertia { interaction.stopScrolling() } }
+        .onDisappear {
+            interaction.stopScrolling()
+            scrollLink?.invalidate()
+            scrollLink = nil
         }
         #if DEBUG
         .onAppear {
@@ -83,6 +95,19 @@ struct JudicialPage: View {
         #endif
     }
 
+    private func updateScrollLink() {
+        scrollLink?.invalidate()
+        scrollLink = nil
+        guard interaction.deceleration != nil else { return }
+        let clock = ScrollClock { [state = $interaction] elapsed in
+            state.wrappedValue.advanceScroll(elapsed: elapsed)
+        }
+        let link = CADisplayLink(target: clock, selector: #selector(ScrollClock.tick))
+        link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
+        link.add(to: .main, forMode: .common)
+        scrollLink = link
+    }
+
     private var traceScope: String {
         switch directory.page {
         case .results: "registry"
@@ -98,14 +123,16 @@ struct JudicialPage: View {
 
     private func surface(_ layout: SiloLayout) -> some View {
         ZStack(alignment: .topLeading) {
-            SiloMetalSurface(scene: layout.scene(focusedOn: interaction.focusedID), glow: glow, typography: .condensed,
+            SiloMetalSurface(scene: layout.scene(focusedOn: interaction.focusedID, pressed: interaction.pressedID),
+                             glow: glow, typography: .condensed,
                              motion: effects.mode, lines: effects.lines, traceScope: traceScope, probe: probe)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
             SiloInteractionLayer(
                 targets: layout.targets, focus: $focus, identifierPrefix: "judicial.", submitLabel: .search,
-                text: { _ in directory.query }, scrollValue: interaction.scrollValue, shortcuts: shortcuts,
-                handleEvent: { interaction.handle($0) }
+                text: { _ in directory.query }, scrollValue: interaction.scrollValue,
+                deceleratingID: interaction.deceleration?.id, shortcuts: shortcuts,
+                handleEvent: { interaction.handle($0, allowsInertia: allowsInertia) }
             )
             .focusEffectDisabled()
         }
@@ -123,5 +150,20 @@ struct JudicialPage: View {
         case let .detail(person):
             "\(person.givenName) \(person.familyName), \(person.occupation), level \(person.level), file \(person.number)"
         }
+    }
+}
+
+/// The display link retains this target only for the duration of a flick.
+@MainActor
+private final class ScrollClock {
+    private let start = CACurrentMediaTime()
+    private let update: (TimeInterval) -> Void
+
+    init(update: @escaping (TimeInterval) -> Void) {
+        self.update = update
+    }
+
+    @objc func tick(_ link: CADisplayLink) {
+        update(link.targetTimestamp - start)
     }
 }
