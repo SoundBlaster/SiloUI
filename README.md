@@ -1,10 +1,14 @@
 # SiloUI
 
+**0.1.0 · Alpha** · [Состояние CI](https://github.com/SoundBlaster/SiloUI/actions/workflows/ci.yml)
+
 Библиотека векторного интерфейса для iOS и демо на FSD-iOS. Графические пакеты подключаются через SwiftPM. В демо четыре вкладки — интерактивный каталог Judicial, сравнение карточек Record, уведомление Mail и исследование эффектов Pilot.
 
 ## Как попробовать
 
-Откройте [SiloDemo.xcodeproj](Demo/SiloDemo.xcodeproj) в Xcode с поддержкой Swift tools 6.1. Выберите схему `SiloDemo` и устройство с iOS 17 или новее. Для старта в каталоге укажите аргумент `--judicial`. [Результаты проверки ProMotion и повторяемый тест прокрутки](Performance.md). Обычно при запуске открывается Record.
+Откройте [SiloDemo.xcodeproj](Demo/SiloDemo.xcodeproj) в Xcode с поддержкой Swift tools 6.1 или новее. Выберите схему `SiloDemo` и симулятор iPhone с iOS 17 или новее. Xcode загрузит закреплённую ревизию ZeroKit из GitHub. Проект, схема и `Package.resolved` входят в репозиторий. Генерировать проект для первого запуска не требуется.
+
+По умолчанию открывается Record. Аргумент `--judicial` запускает каталог, `--pilot` открывает сравнение Canvas и Metal. [Результаты проверки ProMotion и повторяемый тест прокрутки](Performance.md).
 
 ### Judicial · архив
 
@@ -92,9 +96,11 @@ struct StatusPanel: View {
 
 ## Проверка
 
+[SiloUI CI](.github/workflows/ci.yml) запускается при push в `main`, в pull request к `main` и вручную. На macOS он выполняет FSD lint, тесты семи пакетов и оба тестовых target схемы `SiloDemo`. При сбое iOS-тестов отчёт Xcode с доступными снимками хранится в артефакте `SiloDemo-xcresult` пять дней. Замеры производительности проводятся отдельно на физическом устройстве.
+
 - В Xcode запустите **Product → Test** для схемы `SiloDemo` на симуляторе со стандартными настройками движения. UI-тест сохраняет снимки фаз в отчёте.
-- Тесты семи пакетов с каталогом `Tests` запускаются через SwiftPM. Для iOS-пакета `SiloZeroKit` используйте тестовую схему приложения.
-- Из каталога `Demo` выполните `fsd-ios lint --config .fsd-ios.yml` для проверки границ слоёв приложения.
+- Тесты пакетов запускаются из корня через SwiftPM, например `swift test --package-path Packages/SiloPhosphor`. Пакет `SiloZeroKit` проверяется в тестах iOS-приложения.
+- Из каталога `Demo` выполните `fsd-ios lint --config .fsd-ios.yml` для проверки границ слоёв приложения. CI использует [fsd-ios 0.4.0](https://github.com/SoundBlaster/FSD/releases/tag/v0.4.0).
 
 [Архитектура](Architecture.md) · [Физика векторного дисплея](References/Display.md) · [Кадры](References/README.md) · [Разбор движения](References/Motion.md)
 
