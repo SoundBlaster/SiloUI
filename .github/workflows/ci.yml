@@ -42,9 +42,9 @@ jobs:
           tar -xzf "$archive" -C "$RUNNER_TEMP"
           swift "$RUNNER_TEMP/fsd-ios-0.4.0/libexec/fsd-ios/tools/fsd-ios.swift" lint --config .fsd-ios.yml
 
-      - name: Test the seven macOS-compatible packages
+      - name: Test the macOS-compatible packages
         run: |
-          for package in Packages/{SiloCore,SiloCanvas,SiloComponents,SiloPhosphor} \
+          for package in Packages/{SiloCore,SiloCanvas,SiloComponents,SiloInteraction,SiloPhosphor} \
               Demo/LocalPackages/{CitizenRecordFeature,MessagePreviewFeature,JudicialFeature}; do
             echo "::group::$package"
             swift test --package-path "$package"

@@ -11,6 +11,8 @@ packages:
     path: ../Packages/SiloCanvas
   SiloComponents:
     path: ../Packages/SiloComponents
+  SiloInteraction:
+    path: ../Packages/SiloInteraction
   JudicialFeature:
     path: LocalPackages/JudicialFeature
   SiloPhosphor:
@@ -39,6 +41,10 @@ targets:
       - package: SiloZeroKit
       - package: SiloPhosphor
       - package: SiloComponents
+      - package: SiloInteraction
+        product: SiloInteraction
+      - package: SiloInteraction
+        product: SiloSwiftUI
       - package: JudicialFeature
       - package: MessagePreviewFeature
       - package: CitizenRecordFeature
@@ -64,6 +70,8 @@ targets:
       - target: SiloDemo
       - package: SiloCore
       - package: SiloComponents
+      - package: SiloInteraction
+        product: SiloInteraction
       - package: JudicialFeature
       - package: SiloZeroKit
       - package: MessagePreviewFeature

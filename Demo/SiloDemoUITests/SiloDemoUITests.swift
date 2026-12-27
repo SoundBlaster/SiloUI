@@ -286,6 +286,30 @@ extension SiloDemoUITests {
     }
 
     @MainActor
+    func testJudicialSearchFocus() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["--judicial"]
+        app.launch()
+        func button(_ id: String) -> XCUIElement { app.buttons["judicial." + id] }
+        let field = app.textFields["judicial.query"]
+        XCTAssertTrue(button("find").waitForExistence(timeout: 6))
+        button("levels").tap()
+        XCTAssertTrue(button("option.1").exists)
+        button("find").tap()
+        XCTAssertTrue(button("clear").waitForExistence(timeout: 3))
+        XCTAssertFalse(button("option.1").exists)
+        // Do not tap the field. Search must transfer keyboard focus itself.
+        field.typeText("ellis\n")
+        XCTAssertEqual(field.value as? String, "ellis")
+        XCTAssertTrue(button("file.42-061").exists)
+        XCTAssertFalse(button("file.42-062").exists)
+        button("clear").tap()
+        XCTAssertTrue(button("find").waitForExistence(timeout: 3))
+        XCTAssertTrue(button("file.42-062").exists)
+    }
+
+    @MainActor
     func testJudicial() {
         continueAfterFailure = false
         let app = XCUIApplication()
