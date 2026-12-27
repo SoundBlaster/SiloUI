@@ -91,6 +91,17 @@ public struct SiloInteractionLayer: View {
         .onKeyPress(keys: Set([.tab, .return, .space, .upArrow, .downArrow]).union(shortcuts.keys),
                     phases: .down, action: handleKey)
         #if os(iOS)
+        // Designed for iPad can insert a literal Tab before onKeyPress runs.
+        // Bind the shortcut only while this editor has a destination inside the surface.
+        .background {
+            if ProcessInfo.processInfo.isiOSAppOnMac,
+               let id = focus.wrappedValue, map.targets.contains(where: { $0.id == id && $0.role == .textField }),
+               let next = map.focusTarget(from: id, moving: .forward) {
+                Button(action: { transferFocus(to: next.id) }) { EmptyView() }
+                    .keyboardShortcut(.tab, modifiers: [])
+                    .accessibilityHidden(true)
+            }
+        }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
             keyboardVisible = true
         }
