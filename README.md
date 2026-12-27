@@ -1,6 +1,6 @@
 # SiloUI
 
-**0.1.0 · Alpha** · [Состояние CI](https://github.com/SoundBlaster/SiloUI/actions/workflows/ci.yml)
+**0.2.0** · [Состояние CI](https://github.com/SoundBlaster/SiloUI/actions/workflows/ci.yml)
 
 Библиотека векторного интерфейса для iOS и демо на FSD-iOS. Графические пакеты подключаются через SwiftPM. В демо четыре вкладки — интерактивный каталог Judicial, сравнение карточек Record, уведомление Mail и исследование эффектов Pilot.
 
