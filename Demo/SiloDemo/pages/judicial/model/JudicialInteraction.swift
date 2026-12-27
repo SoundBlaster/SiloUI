@@ -26,7 +26,6 @@ struct JudicialInteraction {
     private var logCapacity: Int {
         min(max(6, log.count), 6 + Int(extraHeight / 24))
     }
-    private var recordLayout: RecordLayout { RecordLayout(scroll: log, extraHeight: extraHeight) }
 
     struct Deceleration: Equatable {
         let id: String
@@ -39,7 +38,7 @@ struct JudicialInteraction {
 
     func scrollValue(_ id: String) -> String {
         switch id {
-        case "log": recordLayout.rangeLabel
+        case "log": RecordLayout(scroll: log).rangeLabel
         case "records": "\(directory.visible.lowerBound + 1)–\(directory.visible.upperBound) / \(directory.matches.count)"
         default: ""
         }
@@ -138,22 +137,14 @@ struct JudicialInteraction {
         guard let origin = dragOrigin, origin.id == id else { return }
         let track = drag.start.x > drag.frame.maxX - 20
         let translation = drag.translation.height
-        let next: Double
-        if drag.phase == .cancelled {
-            next = position
-        } else if id == "log" {
-            next = recordLayout.draggedPosition(from: origin.row, translation: translation, track: track)
-        } else {
-            let delta = track ? translation * Double(directory.matches.count) / drag.frame.height
-                              : -translation / JudicialScene.rowHeight
-            next = origin.row + delta
-        }
-        move(id, to: next)
+        let height = id == "log" ? drag.frame.height / CGFloat(log.capacity) : JudicialScene.rowHeight
+        let count = id == "log" ? log.count : directory.matches.count
+        let delta = track ? translation * Double(count) / drag.frame.height : -translation / height
+        move(id, to: drag.phase == .cancelled ? position : origin.row + delta)
         guard drag.phase == .ended || drag.phase == .cancelled else { return }
         dragOrigin = nil
 
         let row = id == "log" ? log.position : directory.position
-        let height = id == "log" ? recordLayout.rowHeight : JudicialScene.rowHeight
         let limit = id == "log" ? log.limit : directory.limit
         if drag.phase == .ended, allowsInertia, !track,
            let motion = SiloRowDeceleration(position: row, velocity: -drag.velocity.height / height, limit: limit) {

@@ -74,7 +74,7 @@ func keypadAndDossierShareTheSurfaceCenter(width: Int) throws {
     let detail = JudicialScene(directory: directory, log: log, focus: nil, portrait: nil, width: w).layout
     let area = try detail.rect("log")
     #expect(area.midX == w / 2)
-    #expect(area.size == RecordLayout.entries.size)
+    try detail.checkRecordFrame(left: 8, right: w - 8)
     #expect(detail.scene.elements.contains { $0.clip == area })
     #expect(try detail.rect("logDown").maxX == w - 8)
     #expect(try detail.rect("close").maxX + 10 == detail.rect("logUp").minX)
@@ -91,7 +91,9 @@ func keypadAndDossierShareTheSurfaceCenter(width: Int) throws {
     let layout = JudicialScene(directory: state.directory, log: state.log, focus: nil, portrait: nil,
                                width: 1008, height: 724).layout
     let area = try layout.rect("log")
-    #expect(area.height == RecordLayout.entries.height + 120)
+    let base = JudicialScene(directory: state.directory, log: state.log, focus: nil, portrait: nil, width: 1008)
+    let baseLog = try base.layout.rect("log")
+    #expect(area.height - baseLog.height == 120)
     #expect(layout.scene.elements.contains { $0.clip == area })
     state.handle(.activate(id: "logDown"))
     state.fit(height: 604)
@@ -105,6 +107,28 @@ func keypadAndDossierShareTheSurfaceCenter(width: Int) throws {
 }
 
 private extension SiloLayout {
+    func checkRecordFrame(left: CGFloat, right: CGFloat) throws {
+        let log = try rect("log")
+        let center = CGPoint(x: log.midX, y: log.midY)
+        let border = try #require(scene.elements.compactMap { element -> CGRect? in
+            guard case .outline(let rect, _) = element.primitive, rect.contains(center) else { return nil }
+            return rect
+        }.first)
+        #expect(border.minX == left)
+        #expect(border.maxX == right)
+        #expect(try border.minY - rect("back").maxY == 12)
+        #expect(log.height == 145)
+        #expect(log.midX == border.midX)
+        #expect(scene.elements.contains { $0.clip == log })
+        let portrait = try #require(scene.elements.first { $0.traceID == "portrait" })
+        guard case .outline(let photo, _) = portrait.primitive else {
+            Issue.record("Missing photo frame")
+            return
+        }
+        #expect(photo.maxX == right)
+        #expect(photo.size == RecordLayout.photo.size)
+    }
+
     func rect(_ id: String) throws -> CGRect {
         try #require(targets.first { $0.id == id }).frame
     }
@@ -155,7 +179,7 @@ func judicialKeepsTheListVisibleButInactiveWhileInspectingAFile(width: Int) thro
     for digit in Directory.demoCode.compactMap(\.wholeNumberValue) { directory.enter(digit) }
     let detail = makeLayout()
     #expect(detail.targets.allSatisfy { $0.frame.minX >= edge })
-    #expect(try detail.rect("log").size == RecordLayout.entries.size)
+    try detail.checkRecordFrame(left: edge + 8, right: CGFloat(width) - 8)
     #expect(try detail.rect("close").maxX + 10 == detail.rect("logUp").minX)
     directory.back()
     #expect(try makeLayout().rect(id) == row)

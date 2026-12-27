@@ -78,13 +78,12 @@ extension JudicialScene {
     }
 
     func detail(_ person: CitizenRecord) -> some SiloComponent {
-        let layout = RecordLayout(scroll: log, extraHeight: height - Self.baseHeight)
-        return SiloVStack(alignment: .center) {
+        SiloVStack {
             fileBar(person)
-            RecordLayer(record: person, layout: layout,
+            RecordLayer(record: person, scroll: log,
                         portrait: person.number == "42-061" ? portrait : nil)
-                .frame(width: layout.size.width, height: layout.size.height).padding(vertical: 9)
-            assignment(person.level).padding(horizontal: 8, vertical: 13)
+                .padding(horizontal: 8 - RecordLayout.borderInset)
+            assignment(person.level).padding(8)
             SiloHStack(spacing: 10) {
                 SiloButton("CLOSE FILE", id: "close", style: .filled).frame(height: 46)
                 if log.limit > 0 {
@@ -127,13 +126,14 @@ extension JudicialScene {
 
 private struct RecordLayer: SiloComponent {
     let record: CitizenRecord
-    let layout: RecordLayout
+    let scroll: RecordScroll
     let portrait: SceneImage?
 
     func render(in output: inout SiloLayout) {
+        let layout = RecordLayout(scroll: scroll, size: output.bounds.size)
         var scene = RecordScene.make(record, layout: layout, portrait: portrait)
         if portrait == nil {
-            let rect = RecordLayout.photo.insetBy(dx: 3, dy: 3)
+            let rect = layout.photo.insetBy(dx: 3, dy: 3)
             scene.draw(.hatch(rect, spacing: 5), ink: .cyan, intensity: 0.25)
             scene.draw(.text("NO PHOTO", in: rect, size: 12, alignment: .center), ink: .cyan)
         }
