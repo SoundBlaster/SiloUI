@@ -51,7 +51,7 @@ targets:
         INFOPLIST_FILE: Info.plist
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
-        MARKETING_VERSION: 0.1.0
+        MARKETING_VERSION: 0.2.0
         CURRENT_PROJECT_VERSION: 1
   SiloDemoTests:
     type: bundle.unit-test
@@ -63,6 +63,8 @@ targets:
     dependencies:
       - target: SiloDemo
       - package: SiloCore
+      - package: SiloComponents
+      - package: JudicialFeature
       - package: SiloZeroKit
       - package: MessagePreviewFeature
       - package: CitizenRecordFeature

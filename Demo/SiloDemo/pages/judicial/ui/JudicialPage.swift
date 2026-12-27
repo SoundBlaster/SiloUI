@@ -36,11 +36,11 @@ struct JudicialPage: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let size = JudicialScene.size
-            let width = min(max(proxy.size.width - 30, 1), 480)
-            let scale = width / size.width
+            let width = min(max(proxy.size.width - 30, 1), 600)
             let layout = JudicialScene(directory: directory, log: log, editing: editing,
-                                       portrait: RecordPortrait.mara).layout
+                                       portrait: RecordPortrait.mara, width: max(RecordLayout.size.width, width)).layout
+            let size = layout.scene.size
+            let scale = width / size.width
             ScrollView {
                 surface(layout)
                     .frame(width: size.width, height: size.height)

@@ -5,6 +5,8 @@ import SiloCore
 public struct SiloLayout: Sendable {
     public private(set) var scene: Scene
     public private(set) var targets = [Target]()
+    /// The rectangle assigned to the current component in its own coordinates.
+    public var bounds: CGRect { CGRect(origin: .zero, size: scene.size) }
 
     public struct Target: Identifiable, Sendable, Equatable {
         public enum Role: Sendable { case button, textField, scroll }
@@ -29,9 +31,16 @@ public struct SiloLayout: Sendable {
     }
 
     public mutating func register(_ id: String, label: String, in frame: CGRect, role: Target.Role) {
-        let visible = frame.intersection(CGRect(origin: .zero, size: scene.size))
+        let visible = frame.intersection(bounds)
         guard !visible.isEmpty else { return }
         targets.append(Target(id: id, label: label, frame: visible, role: role))
+    }
+
+    /// Renders a child in local coordinates and clips its drawing and targets together.
+    public mutating func place(_ child: any SiloComponent, in frame: CGRect) {
+        guard frame.width.isFinite, frame.height.isFinite, !frame.isEmpty, frame.intersects(bounds) else { return }
+        let result = SiloLayout(size: frame.size) { child }
+        append(result, at: frame.origin, clippedTo: frame)
     }
 
     mutating func append(_ child: SiloLayout, at point: CGPoint, clippedTo rect: CGRect, preservingTraces: Bool = true) {
@@ -44,7 +53,18 @@ public struct SiloLayout: Sendable {
 }
 
 public protocol SiloComponent: Sendable {
+    /// A finite length requests points. Infinity shares the remaining space along that axis.
+    var preferredSize: CGSize { get }
     func render(in layout: inout SiloLayout)
+}
+
+public extension SiloComponent {
+    /// By default a custom drawing can use the entire proposed rectangle.
+    var preferredSize: CGSize { .flexible }
+}
+
+private extension CGSize {
+    static let flexible = CGSize(width: CGFloat.infinity, height: CGFloat.infinity)
 }
 
 @resultBuilder
@@ -59,43 +79,62 @@ public enum SiloBuilder {
     public static func buildArray(_ parts: [Content]) -> Content { parts.flatMap { $0 } }
 }
 
+/// Overlays children in a shared local rectangle and draws an optional border last.
 public struct SiloPanel: SiloComponent {
-    let frame: CGRect
+    let frame: CGRect?
     let border: Ink?
     let content: [any SiloComponent]
 
-    public init(_ frame: CGRect, border: Ink? = .phosphor, @SiloBuilder content: () -> [any SiloComponent]) {
+    public init(_ frame: CGRect? = nil, border: Ink? = .phosphor, @SiloBuilder content: () -> [any SiloComponent]) {
         self.frame = frame
         self.border = border
         self.content = content()
     }
 
+    public var preferredSize: CGSize { frame?.extent ?? (content.isEmpty ? .flexible : content.overlaySize) }
+
     public func render(in layout: inout SiloLayout) {
-        let child = SiloLayout(size: frame.size, content: { content })
-        layout.append(child, at: frame.origin, clippedTo: frame)
-        if let border { layout.draw(.outline(frame, width: 0.8), ink: border, intensity: 0.65) }
+        if let frame {
+            let child = SiloLayout(size: frame.size, content: { content })
+            layout.append(child, at: frame.origin, clippedTo: frame)
+        } else {
+            for item in content { item.render(in: &layout) }
+        }
+        if let border {
+            let rect = frame ?? layout.bounds.insetBy(dx: 0.4, dy: 0.4)
+            layout.draw(.outline(rect, width: 0.8), ink: border, intensity: 0.65)
+        }
     }
 }
 
+/// A vertically clipped viewport. The host owns the offset and handles scroll gestures.
 public struct SiloScrollView: SiloComponent {
-    let frame: CGRect
-    let contentHeight: CGFloat
+    let frame: CGRect?
+    let contentHeight: CGFloat?
     let offset: CGFloat
     let id: String
     let title: String
     let content: [any SiloComponent]
 
-    public init(_ title: String, id: String, in frame: CGRect, height: CGFloat, offset: CGFloat,
+    /// Omit height for a finite stack. Supply the full height when rendering just the visible rows.
+    public init(_ title: String, id: String, in frame: CGRect? = nil, height: CGFloat? = nil, offset: CGFloat = 0,
                 @SiloBuilder content: () -> [any SiloComponent]) {
         self.frame = frame
-        self.contentHeight = max(height, frame.height)
-        self.offset = min(max(0, offset), max(0, height - frame.height))
+        self.contentHeight = height
+        self.offset = offset
         self.id = id
         self.title = title
         self.content = content()
     }
 
+    public var preferredSize: CGSize { frame?.extent ?? .flexible }
+
     public func render(in layout: inout SiloLayout) {
+        let frame = frame ?? layout.bounds
+        guard !frame.isEmpty else { return }
+        let height = contentHeight ?? content.overlaySize.height
+        let contentHeight = height.isFinite ? max(height, frame.height) : frame.height
+        let offset = offset.isFinite ? min(max(0, offset), contentHeight - frame.height) : 0
         let child = SiloLayout(size: CGSize(width: frame.width, height: contentHeight), content: { content })
         // A moving viewport must never leave trails, even with outlined controls inside.
         layout.append(child, at: CGPoint(x: frame.minX, y: frame.minY - offset), clippedTo: frame,

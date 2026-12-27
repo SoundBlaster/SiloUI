@@ -7,8 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		00C6EDC11ADEC7C6D82FB415 /* CitizenRecordFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 2269CA9441ABDB887ECEF95F /* CitizenRecordFeature */; };
 		05F3B602B8365A37A2F25F8A /* DisplayControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15AB681A8772A5A90BB8D660 /* DisplayControls.swift */; };
-		05F82656ED07C2BE44831B11 /* SiloZeroKit in Frameworks */ = {isa = PBXBuildFile; productRef = F76D9715A26BBABA23A338C2 /* SiloZeroKit */; };
+		05F82656ED07C2BE44831B11 /* SiloComponents in Frameworks */ = {isa = PBXBuildFile; productRef = 039715C4C6CCCFB3B02CE60E /* SiloComponents */; };
+		12291BD35442980A6105C0C9 /* JudicialLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34460C9BCEFF0FE393508308 /* JudicialLayoutTests.swift */; };
 		16A6A853191DA179B69758C1 /* VectorRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0149D9512EC4FC413139987 /* VectorRecord.swift */; };
 		16EE85AAB7EC6A9C0E40BC88 /* SiloZeroKit in Frameworks */ = {isa = PBXBuildFile; productRef = 4ABC70A4DA1F813EA83C7847 /* SiloZeroKit */; };
 		1EDEECE7EE644D4E8D21F773 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A62755C3A9DB87A3EE3D3EBC /* Assets.xcassets */; };
@@ -19,8 +21,9 @@
 		2BBF5513A3A08F0672916111 /* JudicialRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B9CC0046C6020A1A3450F33 /* JudicialRecord.swift */; };
 		2C698D7F8B3CEAA6BF89A0F2 /* RecordPortrait.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20BF1D22498087D025CC371A /* RecordPortrait.swift */; };
 		32272C333C86E94D7438BCE7 /* NativeRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6484F64AB2B6AAE5563963D /* NativeRecord.swift */; };
+		32F25EC5E8069F4D231921A9 /* MessagePreviewFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 6CBC12483D4BF5733396F6FA /* MessagePreviewFeature */; };
 		3A400775645E257BAA6866EF /* ProfileRun.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3605F6D00BB4CB6FEE932C3 /* ProfileRun.swift */; };
-		3B47A25FD9B497689A098591 /* CitizenRecordFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 2269CA9441ABDB887ECEF95F /* CitizenRecordFeature */; };
+		3B47A25FD9B497689A098591 /* SiloZeroKit in Frameworks */ = {isa = PBXBuildFile; productRef = F76D9715A26BBABA23A338C2 /* SiloZeroKit */; };
 		40B485DE1B9D5D21F6F2A6DA /* SiloPhosphor in Frameworks */ = {isa = PBXBuildFile; productRef = B3DAD8396483606180474963 /* SiloPhosphor */; };
 		4F219BD0E41AD201881C409E /* NativePreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = A18AF8DE183E8B3C3678CE39 /* NativePreview.swift */; };
 		54EAEE74DEA523772D8A6F1D /* RecordLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7A23E076DF5C76C86AA32C5 /* RecordLayout.swift */; };
@@ -42,7 +45,7 @@
 		B60104D34378B3862763459E /* JudicialScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53CE245ACDBE6E1B49A508D4 /* JudicialScene.swift */; };
 		BD91212DBB78D677E8284362 /* ComparisonTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F1EC63D2FA3DB447FBBA2AC /* ComparisonTests.swift */; };
 		BEF26ADA59B4B6F02AE96703 /* DirectoryRecords.swift in Sources */ = {isa = PBXBuildFile; fileRef = F75B63CB21DBDC16E4D1C1FF /* DirectoryRecords.swift */; };
-		C49B05D72F7D6BA79B76AD77 /* MessagePreviewFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 6CBC12483D4BF5733396F6FA /* MessagePreviewFeature */; };
+		C49B05D72F7D6BA79B76AD77 /* JudicialFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 40925C8FA770FE3851E18571 /* JudicialFeature */; };
 		C774526A5610494DD9749640 /* SiloCanvas in Frameworks */ = {isa = PBXBuildFile; productRef = 64CBD189933BF7B511569B5E /* SiloCanvas */; };
 		E0DA3C7D991A02684BCE2E7E /* PlaybackControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE55947858A8FE483E51894E /* PlaybackControls.swift */; };
 		E9B87E875E5B841894F4A23B /* MessageScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5521FFDF42253B33903C3EE1 /* MessageScene.swift */; };
@@ -75,6 +78,7 @@
 		15AB681A8772A5A90BB8D660 /* DisplayControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayControls.swift; sourceTree = "<group>"; };
 		20BF1D22498087D025CC371A /* RecordPortrait.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordPortrait.swift; sourceTree = "<group>"; };
 		33CAC3055322880520F52EA8 /* ComparisonModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComparisonModel.swift; sourceTree = "<group>"; };
+		34460C9BCEFF0FE393508308 /* JudicialLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JudicialLayoutTests.swift; sourceTree = "<group>"; };
 		373A671234898DAB74E569FA /* SiloComponents */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SiloComponents; path = ../Packages/SiloComponents; sourceTree = SOURCE_ROOT; };
 		3F1EC63D2FA3DB447FBBA2AC /* ComparisonTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComparisonTests.swift; sourceTree = "<group>"; };
 		3FE0FC72BF427776CF26938C /* SiloDemoUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SiloDemoUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -116,9 +120,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				5FE2C5A37922F3355D1D5F19 /* SiloCore in Frameworks */,
-				05F82656ED07C2BE44831B11 /* SiloZeroKit in Frameworks */,
-				C49B05D72F7D6BA79B76AD77 /* MessagePreviewFeature in Frameworks */,
-				3B47A25FD9B497689A098591 /* CitizenRecordFeature in Frameworks */,
+				05F82656ED07C2BE44831B11 /* SiloComponents in Frameworks */,
+				C49B05D72F7D6BA79B76AD77 /* JudicialFeature in Frameworks */,
+				3B47A25FD9B497689A098591 /* SiloZeroKit in Frameworks */,
+				32F25EC5E8069F4D231921A9 /* MessagePreviewFeature in Frameworks */,
+				00C6EDC11ADEC7C6D82FB415 /* CitizenRecordFeature in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -388,6 +394,7 @@
 			isa = PBXGroup;
 			children = (
 				3F1EC63D2FA3DB447FBBA2AC /* ComparisonTests.swift */,
+				34460C9BCEFF0FE393508308 /* JudicialLayoutTests.swift */,
 			);
 			path = SiloDemoTests;
 			sourceTree = "<group>";
@@ -463,6 +470,8 @@
 			name = SiloDemoTests;
 			packageProductDependencies = (
 				48DD52485ECC24E6583A8A15 /* SiloCore */,
+				039715C4C6CCCFB3B02CE60E /* SiloComponents */,
+				40925C8FA770FE3851E18571 /* JudicialFeature */,
 				F76D9715A26BBABA23A338C2 /* SiloZeroKit */,
 				6CBC12483D4BF5733396F6FA /* MessagePreviewFeature */,
 				2269CA9441ABDB887ECEF95F /* CitizenRecordFeature */,
@@ -594,6 +603,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				BD91212DBB78D677E8284362 /* ComparisonTests.swift in Sources */,
+				12291BD35442980A6105C0C9 /* JudicialLayoutTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -736,7 +746,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ru.egormerkushev.SiloUI.Demo;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -759,7 +769,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = ru.egormerkushev.SiloUI.Demo;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -935,9 +945,17 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		039715C4C6CCCFB3B02CE60E /* SiloComponents */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SiloComponents;
+		};
 		2269CA9441ABDB887ECEF95F /* CitizenRecordFeature */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = CitizenRecordFeature;
+		};
+		40925C8FA770FE3851E18571 /* JudicialFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = JudicialFeature;
 		};
 		48DD52485ECC24E6583A8A15 /* SiloCore */ = {
 			isa = XCSwiftPackageProductDependency;
