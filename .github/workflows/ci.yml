@@ -51,10 +51,29 @@ jobs:
             echo "::endgroup::"
           done
 
-      - name: Test SiloDemo and SiloZeroKit on iOS
+      - name: Run SiloDemo unit and UI tests
+        id: ios
         working-directory: Demo
         run: |
           xcodebuild test -quiet -project SiloDemo.xcodeproj -scheme SiloDemo \
             -configuration Debug -destination 'platform=iOS Simulator,name=iPhone Air,OS=latest' \
             -onlyUsePackageVersionsFromResolvedFile -disableAutomaticPackageResolution \
-            -parallel-testing-enabled NO -only-testing:SiloDemoTests
+            -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/SiloDemo.xcresult"
+
+      - name: Summarize iOS tests
+        if: always() && steps.ios.outcome != 'skipped'
+        run: |
+          bundle="$RUNNER_TEMP/SiloDemo.xcresult"
+          if [[ -d "$bundle" ]]; then
+            xcrun xcresulttool get test-results summary --path "$bundle" |
+              jq -r '"### SiloDemo · \(.result)\n\nPassed \(.passedTests) · Failed \(.failedTests) · Skipped \(.skippedTests)"' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Keep the Xcode report and screenshots on failure
+        if: failure() && steps.ios.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: SiloDemo-xcresult
+          path: ${{ runner.temp }}/SiloDemo.xcresult
+          retention-days: 5
+          if-no-files-found: warn
