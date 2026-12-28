@@ -9,6 +9,7 @@ final class SceneGlowPass {
     private var pipeline: MTLRenderPipelineState?
     private var pipelineFormat: MTLPixelFormat = .invalid
     private var source: MTLTexture?
+    private var gaussian: MPSImageGaussianBlur?
     private var blurred: MTLTexture?
 
     init(device: MTLDevice) throws {
@@ -41,7 +42,8 @@ final class SceneGlowPass {
                       sourceSize: MTLSize(width: target.width, height: target.height, depth: 1),
                       to: source, destinationSlice: 0, destinationLevel: 0, destinationOrigin: MTLOrigin())
             blit.endEncoding()
-            let blur = MPSImageGaussianBlur(device: device, sigma: sigma)
+            if gaussian?.sigma != sigma { gaussian = MPSImageGaussianBlur(device: device, sigma: sigma) }
+            guard let blur = gaussian else { return 0 }
             blur.edgeMode = .clamp
             blur.encode(commandBuffer: pass.commandBuffer, sourceTexture: source, destinationTexture: blurred)
 
