@@ -9,7 +9,7 @@ let package = Package(
         .package(path: "../SiloCore"),
         .package(path: "../SiloPhosphor"),
         .package(url: "https://github.com/OskarGroth/ZeroKit.git",
-                 revision: "0e538781e8ed2a2f09bf313a86cdb1373fa6563b")
+                 revision: "dadcfa817cd9a178bb9eadd5e858d3722038f820")
     ],
     targets: [
         .target(name: "SiloZeroKit", dependencies: [

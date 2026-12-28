@@ -49,7 +49,7 @@ Tab и Shift+Tab перемещают янтарные уголки между �
 
 [Настройки Pilot](Previews/PilotLines.png) · [Клавиатура на Air во время прохода](Previews/KeypadBeamAir.png) · [После прохода](Previews/KeypadSettledAir.png) · [Полосы в каталоге](Previews/JudicialLinesAir.png)
 
-Зафиксирована ревизия ZeroKit `0e538781e8ed2a2f09bf313a86cdb1373fa6563b`.
+Зафиксирована ревизия [ZeroKit v1.3.0](https://github.com/OskarGroth/ZeroKit/releases/tag/v1.3.0) `dadcfa817cd9a178bb9eadd5e858d3722038f820`.
 
 ### Record · карточка
 
