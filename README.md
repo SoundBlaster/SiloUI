@@ -132,3 +132,7 @@ struct StatusPanel: View {
 [Архитектура](Architecture.md) · [Физика векторного дисплея](References/Display.md) · [Кадры](References/README.md) · [Разбор движения](References/Motion.md)
 
 В `Previews` лежат снимки демо с симулятора и кадр Metal с физического iPhone Air (`RecordAirMetal.png`). Данные вымышлены. Портрет для карточки сгенерирован специально для демо. Оригинальные кадры и видеозаписи остаются локально в `References` и исключены из приложения и Git.
+
+### Интерактивная поверхность macOS
+
+`SiloInteractiveSurface` создаёт один `ZeroKitCanvasView` на область SwiftUI. Передайте фабрику `ZeroKitPageController` в `makePage`. Замыкание `update` получает сохранённый контроллер и canvas при обновлении данных. Для рисования используйте переданный в `buildScene` контекст. Контроллер отвечает за hit regions, клавиатуру и accessibility. Декоративные вставки по-прежнему используют `SiloMetalSurface`.
