@@ -24,8 +24,9 @@ final class GlyphLinePass {
         state = try device.makeRenderPipelineState(descriptor: descriptor)
     }
 
-    func encode(_ pass: CompositorPassContext, lines: GlyphLines, fit: CGFloat) -> Int {
-        let layer = RenderLayer.baseChrome.rawValue
+    func encode(_ pass: CompositorPassContext, lines: GlyphLines, fit: CGFloat,
+                target: RenderLayer = .baseChrome, excluding rect: CGRect = .zero) -> Int {
+        let layer = target.rawValue
         guard lines.strength > 0, format == pass.targetTexture.pixelFormat,
               pass.scene.layerGlyphs.indices.contains(layer),
               !pass.scene.layerGlyphs[layer].isEmpty,
@@ -41,6 +42,8 @@ final class GlyphLinePass {
         let pitch = max(3, (Float(GlyphLines.pitch * fit) * pass.scale).rounded())
         var params = SIMD4<Float>(Float(pass.viewportPx.x), Float(pass.viewportPx.y), pitch, Float(lines.strength))
         encoder.setVertexBytes(&params, length: MemoryLayout.size(ofValue: params), index: 1)
+        var hidden = SIMD4(Float(rect.minX), Float(rect.minY), Float(rect.maxX), Float(rect.maxY)) * pass.scale
+        encoder.setFragmentBytes(&hidden, length: MemoryLayout.size(ofValue: hidden), index: 0)
         var draws = 0
         for (page, glyphs) in pass.scene.layerGlyphs[layer].enumerated() {
             guard !glyphs.isEmpty, let atlas = pass.compositor.atlas.texture(forPage: page) else { continue }
@@ -90,9 +93,13 @@ final class GlyphLinePass {
         return {float4(ndc, 0, 1), mix(g.uv.xy, g.uv.zw, corner), g.clip,
                 float3(params.z, depth * visible, g.flags.y)};
     }
-    fragment float4 siloLineFragment(Out in [[stage_in]], texture2d<float> atlas [[texture(0)]]) {
+    fragment float4 siloLineFragment(Out in [[stage_in]], texture2d<float> atlas [[texture(0)]],
+                                     constant float4& hidden [[buffer(0)]]) {
         float2 p = in.pos.xy;
-        if (any(p < in.clip.xy) || any(p > in.clip.xy + abs(in.clip.zw))) discard_fragment();
+        if (all(p >= hidden.xy) && all(p < hidden.zw)) discard_fragment();
+        // ZeroKit encodes an unbounded glyph clip as a zero vector.
+        if (any(in.clip.zw != 0.0) &&
+            (any(p < in.clip.xy) || any(p > in.clip.xy + abs(in.clip.zw)))) discard_fragment();
         constexpr sampler s(filter::linear, address::clamp_to_edge);
         float4 texel = atlas.sample(s, in.uv);
         float coverage = in.pattern.z > 0.5 ? texel.r : texel.a;
