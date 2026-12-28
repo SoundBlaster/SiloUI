@@ -66,3 +66,14 @@ import Testing
     #expect(ambiguous.scene(focusedOn: "same") == ambiguous.scene)
     #expect(ambiguous.scene(focusedOn: nil, pressed: "same") == ambiguous.scene)
 }
+
+@Test func selectFitsViewportAndFlipsAboveLowAnchor() {
+    let viewport = CGRect(x: 0, y: 0, width: 500, height: 400)
+    let anchor = CGRect(x: 400, y: 350, width: 80, height: 30)
+    let menu = SiloSelectLayout(anchor: anchor, viewport: viewport, count: 30)
+    #expect(viewport.contains(menu.frame))
+    #expect(menu.frame.maxY == anchor.minY)
+    #expect(menu.pageSize == 8)
+    let scene = SiloLayout(size: menu.frame.size) { SiloSelect(counter: "1 / 30", hint: "ENTER") }
+    #expect(scene.scene.elements.count == 5)
+}
