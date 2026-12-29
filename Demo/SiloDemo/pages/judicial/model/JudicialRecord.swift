@@ -21,59 +21,12 @@ extension JudicialScene {
             SiloText("RESTRICTED ACCESS", size: 23, ink: .amber, alignment: .center).frame(height: 34)
             SiloText((person.givenName + " " + person.familyName).uppercased(), size: 16, alignment: .center)
                 .frame(height: 26)
-            SiloHStack(spacing: 5) {
-                for index in 0..<Directory.demoCode.count {
-                    slot(index)
-                }
-            }.frame(height: 49).padding(horizontal: 29, vertical: 19)
-            SiloText(directory.rejected ? "INVALID CODE  /  TRY AGAIN" : "ENTER SIX DIGITS",
-                     size: 13, ink: directory.rejected ? .amber : .cyan, alignment: .center, font: .terminal)
-                .frame(height: 26)
-            keys.padding(horizontal: 31)
+            SiloPINPanel(filled: directory.digits.count,
+                         prompt: directory.rejected ? "INVALID CODE  /  TRY AGAIN" : "ENTER SIX DIGITS",
+                         rejected: directory.rejected)
             if height > Self.baseHeight { SiloSpacer() }
             SiloText("DEMO CODE   " + Directory.demoCode, ink: .phosphor, alignment: .center, font: .terminal)
                 .frame(height: .infinity)
-        }
-    }
-
-    private func slot(_ index: Int) -> some SiloComponent {
-        SiloPanel(border: nil) {
-            SiloShape(ink: .cyan, intensity: 0.65, traceID: "slot.\(index)") {
-                .outline($0.insetBy(dx: 0.45, dy: 0.45), width: 0.9)
-            }
-            if index == directory.digits.count {
-                SiloShape(ink: .amber, intensity: 0.73, traceID: "focus") {
-                    .outline($0.insetBy(dx: 2.5, dy: 2.5), width: 1.8)
-                }
-            } else if index < directory.digits.count {
-                for axis in 0..<4 {
-                    let angle = CGFloat(axis) * .pi / 4
-                    let dx = cos(angle) * 8
-                    let dy = sin(angle) * 8
-                    SiloShape(ink: .highlight) { rect in
-                        .path([CGPoint(x: rect.midX - dx, y: rect.midY - dy),
-                               CGPoint(x: rect.midX + dx, y: rect.midY + dy)], width: 1.8)
-                    }
-                }
-            }
-        }
-    }
-
-    private var keys: some SiloComponent {
-        SiloVStack(spacing: 8) {
-            for row in 0..<3 {
-                SiloHStack(spacing: 8) {
-                    for column in 1...3 {
-                        let digit = row * 3 + column
-                        SiloButton(String(digit), id: "key.\(digit)", size: 23).frame(height: 46)
-                    }
-                }
-            }
-            SiloHStack(spacing: 8) {
-                SiloButton("CLEAR", id: "clearCode", ink: .cyan).frame(height: 46)
-                SiloButton("0", id: "key.0", size: 23).frame(height: 46)
-                SiloButton("‹  DEL", id: "erase", label: "Delete digit", ink: .cyan).frame(height: 46)
-            }
         }
     }
 
