@@ -19,8 +19,9 @@ public struct SiloLevelScale: Sendable {
         return Int(((x - track.minX) / track.width * CGFloat(steps)).rounded())
     }
 
-    public func bar(level: Double, in track: CGRect, on: Ink = .phosphor, off: Ink = .background) -> some SiloComponent {
-        Bar(scale: self, track: track, level: level, on: on, off: off)
+    public func bar(level: Double, in track: CGRect, on: Ink = .phosphor, off: Ink = .background,
+                    rounding: FloatingPointRoundingRule = .toNearestOrAwayFromZero) -> some SiloComponent {
+        Bar(scale: self, track: track, level: level, on: on, off: off, rounding: rounding)
     }
 
     private struct Bar: SiloComponent {
@@ -29,13 +30,14 @@ public struct SiloLevelScale: Sendable {
         let level: Double
         let on: Ink
         let off: Ink
+        let rounding: FloatingPointRoundingRule
 
         func render(in layout: inout SiloLayout) {
             guard !track.isEmpty, track.width.isFinite else { return }
             let pitch = track.width / CGFloat(scale.steps)
             let width = pitch - min(scale.gap, pitch / 2)
             let fraction = level.isFinite ? min(1, max(0, level)) : 0
-            let lit = Int((fraction * Double(scale.steps)).rounded())
+            let lit = Int((fraction * Double(scale.steps)).rounded(rounding))
             for i in 0..<scale.steps {
                 let rect = CGRect(x: track.minX + CGFloat(i) * pitch, y: track.minY, width: width, height: track.height)
                 layout.draw(.fill(rect), ink: i < lit ? on : off)
