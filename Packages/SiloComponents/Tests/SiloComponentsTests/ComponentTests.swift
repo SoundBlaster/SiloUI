@@ -83,6 +83,30 @@ import Testing
         let panel = SiloPINPanel(filled: count, prompt: "PIN")
         let layout = SiloLayout(size: CGSize(width: 380, height: 340)) { panel }
         #expect(layout.targets.map(\.id) == (1...9).map { "key.\($0)" } + ["clearCode", "key.0", "erase"])
+        let focus = layout.scene.elements.filter { $0.traceID == SiloPINPanel.focusTraceID }
+        #expect(focus.count == (count < 6 ? 1 : 0))
+        if let element = focus.first {
+            guard case let .outline(rect, _) = element.primitive else {
+                Issue.record("Expected a traceable PIN outline")
+                return
+            }
+            #expect(element.ink == .amber && element.clip.contains(rect))
+        }
         #expect(layout.targets.allSatisfy { $0.frame.height == 46 && $0.frame.width >= 44 })
     }
+}
+
+@Test func disabledKeypadKeepsPromptAndDropsActionsAndFocus() {
+    let layout = SiloLayout(size: CGSize(width: 384, height: 321)) {
+        SiloPINPanel(filled: 0, prompt: "WAIT", rejected: true, isEnabled: false)
+    }
+    #expect(layout.targets.isEmpty)
+    #expect(!layout.scene.elements.contains { $0.traceID == SiloPINPanel.focusTraceID })
+    let labels = layout.scene.elements.compactMap { element -> (String, Double)? in
+        guard case let .text(text, _, _, _) = element.primitive else { return nil }
+        return (text, element.intensity)
+    }
+    #expect(labels.count == 13)
+    #expect(labels.first?.0 == "WAIT" && labels.first?.1 == 1)
+    #expect(labels.dropFirst().allSatisfy { $0.1 < 0.5 })
 }

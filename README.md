@@ -14,6 +14,25 @@
 
 В macOS-приложении подключите продукты `SiloCore` и `SiloZeroKit`. Передайте готовую сцену в `SiloMetalSurface(scene: scene)` и задайте размер через SwiftUI. На Mac поверхность использует AppKit и `ZeroKitMac`, на iOS — UIKit и `ZeroKitIOS`. Обе версии принимают один список команд рисования. Системные поля ввода и обработчики событий остаются у приложения.
 
+### Компоненты в существующем кадре ZeroKit
+
+Создайте один `SiloSceneRenderer` на страницу и передайте ему текущий `RenderContext`.
+Для подписей можно задать собственный обработчик `drawText`, например для настройки базовой линии.
+Используйте одну и ту же `SiloScenePlacement` для отрисовки и hit testing.
+Смещение и обрезка задаются в точках окна. Масштаб дисплея учитывает ZeroKit.
+
+```swift
+// В buildScene контроллера страницы, где layout содержит кнопки SiloUI.
+let placement = SiloScenePlacement(origin: panel.origin, clip: panel)
+renderer.draw(layout.scene, into: ctx, placement: placement, textures: canvas.sharedTexturePool)
+for target in layout.targets where target.role == .button {
+    guard let rect = placement.visibleRect(target.frame) else { continue }
+    ctx.registerHit(HitRegion(id: target.id, rectPt: rect, role: .button, label: target.label))
+}
+```
+
+Результат входит в общую сцену окна. Фон, эффекты, фокус и действия остаются у контроллера страницы.
+
 ### SiloDemo на Mac с Apple silicon
 
 Выберите в Xcode **My Mac (Designed for iPad)**, укажите свою команду в **Signing & Capabilities** и запустите **Product → Run**. В [этом режиме](https://developer.apple.com/documentation/apple-silicon/running-your-ios-apps-in-macos) macOS запускает подписанное iPad-приложение. Сохраняются SwiftUI, UIKit, Canvas и Metal через `ZeroKitIOS`. Сама цель `SiloDemo` использует iOS SDK.
