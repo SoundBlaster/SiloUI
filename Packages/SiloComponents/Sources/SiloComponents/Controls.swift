@@ -64,9 +64,11 @@ public struct SiloButton: SiloComponent {
     let style: Style
     let ink: Ink
     let size: CGFloat
+    let isEnabled: Bool
 
     public init(_ title: String, id: String, in frame: CGRect? = nil, label: String? = nil,
-                style: Style = .outline, ink: Ink = .phosphor, size: CGFloat = 15) {
+                style: Style = .outline, ink: Ink = .phosphor, size: CGFloat = 15,
+                isEnabled: Bool = true) {
         self.title = title
         self.id = id
         self.frame = frame
@@ -74,24 +76,26 @@ public struct SiloButton: SiloComponent {
         self.style = style
         self.ink = ink
         self.size = size
+        self.isEnabled = isEnabled
     }
 
     public var preferredSize: CGSize { frame?.extent ?? CGSize(width: CGFloat.infinity, height: 44) }
 
     public func render(in layout: inout SiloLayout) {
         let frame = frame ?? layout.bounds
+        let opacity = isEnabled ? 1.0 : 0.35
         switch style {
         case .outline:
             let border = self.frame ?? frame.insetBy(dx: 0.45, dy: 0.45)
-            layout.draw(.outline(border, width: 0.9), ink: ink, intensity: 0.75, traceID: "button." + id)
-        case .filled: layout.draw(.fill(frame), ink: ink, intensity: 0.92)
+            layout.draw(.outline(border, width: 0.9), ink: ink, intensity: 0.75 * opacity, traceID: "button." + id)
+        case .filled: layout.draw(.fill(frame), ink: ink, intensity: 0.92 * opacity)
         case .plain: break
         }
         if !title.isEmpty, frame.width > 12, frame.height > 4 {
             SiloText(title, in: frame.insetBy(dx: 6, dy: 2), size: size, ink: style == .filled ? .background : ink,
-                     alignment: .center).render(in: &layout)
+                     intensity: opacity, alignment: .center).render(in: &layout)
         }
-        layout.register(id, label: label, in: frame, role: .button)
+        if isEnabled { layout.register(id, label: label, in: frame, role: .button) }
     }
 }
 

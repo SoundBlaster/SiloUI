@@ -4,19 +4,24 @@ import SiloCore
 /// Six masked slots and twelve targets. The host owns the digits and verification.
 /// Target IDs are key.0 through key.9, clearCode and erase.
 public struct SiloPINPanel: SiloComponent {
+    /// The single active slot outline. Hosts can animate it without guessing its geometry.
+    public static let focusTraceID = "focus"
+
     private let filled: Int
     private let prompt: String
     private let rejected: Bool
+    private let isEnabled: Bool
     private let clearTitle: String
     private let deleteTitle: String
     private let deleteLabel: String
 
-    public init(filled: Int, prompt: String, rejected: Bool = false,
+    public init(filled: Int, prompt: String, rejected: Bool = false, isEnabled: Bool = true,
                 clearTitle: String = "CLEAR", deleteTitle: String = "‹  DEL",
                 deleteLabel: String = "Delete digit") {
         self.filled = min(6, max(0, filled))
         self.prompt = prompt
         self.rejected = rejected
+        self.isEnabled = isEnabled
         self.clearTitle = clearTitle
         self.deleteTitle = deleteTitle
         self.deleteLabel = deleteLabel
@@ -44,8 +49,8 @@ public struct SiloPINPanel: SiloComponent {
             SiloShape(ink: .cyan, intensity: 0.65, traceID: "slot.\(index)") {
                 .outline($0.insetBy(dx: 0.45, dy: 0.45), width: 0.9)
             }
-            if index == filled {
-                SiloShape(ink: .amber, intensity: 0.73, traceID: "focus") {
+            if index == filled && isEnabled {
+                SiloShape(ink: .amber, intensity: 0.73, traceID: Self.focusTraceID) {
                     .outline($0.insetBy(dx: 2.5, dy: 2.5), width: 1.8)
                 }
             } else if index < filled {
@@ -68,14 +73,14 @@ public struct SiloPINPanel: SiloComponent {
                 SiloHStack(spacing: 8) {
                     for column in 1...3 {
                         let digit = row * 3 + column
-                        SiloButton(String(digit), id: "key.\(digit)", size: 23).frame(height: 46)
+                        SiloButton(String(digit), id: "key.\(digit)", size: 23, isEnabled: isEnabled).frame(height: 46)
                     }
                 }
             }
             SiloHStack(spacing: 8) {
-                SiloButton(clearTitle, id: "clearCode", ink: .cyan).frame(height: 46)
-                SiloButton("0", id: "key.0", size: 23).frame(height: 46)
-                SiloButton(deleteTitle, id: "erase", label: deleteLabel, ink: .cyan).frame(height: 46)
+                SiloButton(clearTitle, id: "clearCode", ink: .cyan, isEnabled: isEnabled).frame(height: 46)
+                SiloButton("0", id: "key.0", size: 23, isEnabled: isEnabled).frame(height: 46)
+                SiloButton(deleteTitle, id: "erase", label: deleteLabel, ink: .cyan, isEnabled: isEnabled).frame(height: 46)
             }
         }
     }
