@@ -22,7 +22,7 @@ import ZeroKitMac
 
 @MainActor
 private final class EmbeddedPage: ZeroKitPageController {
-    let renderer = SiloSceneRenderer()
+    var renderer = SiloSceneRenderer()
     var labels: [SiloSceneRenderer.Label] = []
 
     func step(dt: Float, viewportPt: CGSize, now: CFTimeInterval) -> Bool { false }
@@ -37,7 +37,7 @@ private final class EmbeddedPage: ZeroKitPageController {
         let key = CGRect(x: 0, y: 0, width: 40, height: 20)
         var scene = SiloCore.Scene(size: key.size)
         scene.draw(.fill(key), ink: .phosphor)
-        scene.draw(.text("PIN", in: key, size: 11, alignment: .center), ink: .amber,
+        scene.draw(.text("PIN", in: key, size: 11, alignment: .center), ink: .amber, intensity: 0.5,
                    typography: .condensed, clip: key.insetBy(dx: 3, dy: 2))
         let placement = SiloScenePlacement(origin: CGPoint(x: 20, y: 20), scale: 2,
                                            clip: CGRect(x: 50, y: 20, width: 60, height: 40))
@@ -73,5 +73,8 @@ func embeddedSceneKeepsHostAndAlignsClipWithHitRegion() throws {
         #expect(label.clip == CGRect(x: 50, y: 24, width: 44, height: 32))
         #expect(label.value == "PIN" && label.size == 22 && label.typography == .condensed)
     }
+    page.renderer = SiloSceneRenderer { _ in SIMD4(0.1, 0.2, 0.3, 0.8) }
+    _ = try canvas.captureHeadlessSnapshot()
+    #expect(page.labels.first?.color == SIMD4<Float>(0.1, 0.2, 0.3, 0.4))
 }
 #endif

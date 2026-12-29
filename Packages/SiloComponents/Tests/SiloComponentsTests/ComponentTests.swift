@@ -110,3 +110,23 @@ import Testing
     #expect(labels.first?.0 == "WAIT" && labels.first?.1 == 1)
     #expect(labels.dropFirst().allSatisfy { $0.1 < 0.5 })
 }
+
+@Test func levelScaleSharesTrackWithPointerAndPreservesButtonBounds() throws {
+    let track = CGRect(x: 12, y: 10, width: 200, height: 14)
+    let scale = SiloLevelScale(steps: 20)
+    for i in 0...20 {
+        #expect(scale.step(atX: 12 + CGFloat(i * 10), in: track) == i)
+    }
+    #expect(scale.step(atX: 16.9, in: track) == 0)
+    #expect(scale.step(atX: 17, in: track) == 1)
+    #expect(scale.step(atX: 213, in: track) == nil)
+    #expect(scale.step(atX: 0, in: .zero) == nil)
+    let box = CGRect(x: 0, y: 30, width: 224, height: 42)
+    let layout = SiloLayout(size: CGSize(width: 224, height: 72)) {
+        scale.bar(level: 0.5, in: track)
+        SiloButton("RESET", id: "reset", in: box, style: .plain, alignment: .leading, titleInset: 14)
+    }
+    #expect(layout.scene.elements.prefix(20).filter { $0.ink == .phosphor }.count == 10)
+    #expect(layout.targets.first?.frame == box)
+    #expect(layout.scene.elements.last?.primitive == .text("RESET", in: box.insetBy(dx: 14, dy: 2), size: 15, alignment: .leading))
+}

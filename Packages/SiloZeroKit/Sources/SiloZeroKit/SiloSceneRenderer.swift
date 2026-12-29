@@ -55,7 +55,12 @@ public final class SiloSceneRenderer {
         public let clip: CGRect
     }
 
-    public init() {}
+    private let palette: ((Ink) -> SIMD4<Float>)?
+
+    /// Override the host palette without losing per-element opacity.
+    public init(palette: ((Ink) -> SIMD4<Float>)? = nil) {
+        self.palette = palette
+    }
 
     private var condensedFaces: [Int: ZeroKitFontDescriptor] = [:]
 
@@ -79,7 +84,8 @@ public final class SiloSceneRenderer {
         let rect = placement.rect
         for element in scene.elements {
             guard let clip = placement.visibleRect(element.clip) else { continue }
-            let color = Self.color(element.ink, intensity: element.intensity)
+            var color = palette?(element.ink) ?? Self.color(element.ink)
+            color.w *= Float(min(1, max(0, element.intensity)))
             switch element.primitive {
             case let .fill(r):
                 let bounds = rect(r)
