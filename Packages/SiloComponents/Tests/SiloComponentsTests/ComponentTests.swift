@@ -77,3 +77,12 @@ import Testing
     let scene = SiloLayout(size: menu.frame.size) { SiloSelect(counter: "1 / 30", hint: "ENTER") }
     #expect(scene.scene.elements.count == 5)
 }
+
+@Test func pinPanelPreservesKeypadTargets() {
+    for count in 0...6 {
+        let panel = SiloPINPanel(filled: count, prompt: "PIN")
+        let layout = SiloLayout(size: CGSize(width: 380, height: 340)) { panel }
+        #expect(layout.targets.map(\.id) == (1...9).map { "key.\($0)" } + ["clearCode", "key.0", "erase"])
+        #expect(layout.targets.allSatisfy { $0.frame.height == 46 && $0.frame.width >= 44 })
+    }
+}
