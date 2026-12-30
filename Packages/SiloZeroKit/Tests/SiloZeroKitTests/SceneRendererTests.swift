@@ -22,6 +22,7 @@ import ZeroKitMac
 
 @MainActor
 private final class EmbeddedPage: ZeroKitPageController {
+    var testOutline = false
     var renderer = SiloSceneRenderer()
     var labels: [SiloSceneRenderer.Label] = []
 
@@ -37,6 +38,7 @@ private final class EmbeddedPage: ZeroKitPageController {
         let key = CGRect(x: 0, y: 0, width: 40, height: 20)
         var scene = SiloCore.Scene(size: key.size)
         scene.draw(.fill(key), ink: .phosphor)
+        if testOutline { scene.draw(.outline(key, width: 1), ink: .amber) }
         scene.draw(.text("PIN", in: key, size: 11, alignment: .center), ink: .amber, intensity: 0.5,
                    typography: .condensed, clip: key.insetBy(dx: 3, dy: 2))
         let placement = SiloScenePlacement(origin: CGPoint(x: 20, y: 20), scale: 2,
@@ -75,6 +77,33 @@ func embeddedSceneKeepsHostAndAlignsClipWithHitRegion() throws {
     }
     page.renderer = SiloSceneRenderer { _ in SIMD4(0.1, 0.2, 0.3, 0.8) }
     _ = try canvas.captureHeadlessSnapshot()
+    #expect(page.labels.first?.ink == .amber)
     #expect(page.labels.first?.color == SIMD4<Float>(0.1, 0.2, 0.3, 0.4))
+}
+
+@MainActor
+@Test(.enabled(if: MTLCreateSystemDefaultDevice() != nil))
+func nativeOutlineStaysInsideScaledFrameAndRespectsViewport() throws {
+    _ = NSApplication.shared
+    let page = EmbeddedPage()
+    page.testOutline = true
+    page.renderer = SiloSceneRenderer(insetBorders: true) { $0 == .amber ? SIMD4(1, 0, 0, 1) : SIMD4(0, 1, 0, 1) }
+    let canvas = try ZeroKitCanvasView(frame: CGRect(x: 0, y: 0, width: 130, height: 80))
+    canvas.controller = page
+    for scale: Float in [1, 2] {
+        let snapshot = try canvas.captureHeadlessSnapshot(scaleOverride: scale)
+        let image = NSBitmapImageRep(cgImage: snapshot.image)
+        func red(_ x: Int, _ y: Int) throws -> CGFloat {
+            try #require(image.colorAt(x: x * Int(scale), y: y * Int(scale))).redComponent
+        }
+        #expect(try red(49, 20) < 0.1)
+        #expect(try red(50, 20) > 0.8)
+        // The top stroke includes an antialiased edge. The viewport clips it
+        // without adding a vertical stroke at the viewport's left boundary.
+        #expect(try red(50, 22) == red(70, 22))
+        #expect(try red(50, 40) < 0.1)
+        #expect(try red(98, 40) > 0.8)
+        #expect(try red(100, 40) < 0.1)
+    }
 }
 #endif

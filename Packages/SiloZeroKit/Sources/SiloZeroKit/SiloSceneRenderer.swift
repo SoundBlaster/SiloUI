@@ -51,15 +51,19 @@ public final class SiloSceneRenderer {
         public let size: CGFloat
         public let alignment: Primitive.Alignment
         public let typography: Typography
+        public let ink: Ink
         public let color: SIMD4<Float>
         public let clip: CGRect
     }
 
     private let palette: ((Ink) -> SIMD4<Float>)?
+    private let insetBorders: Bool
 
     /// Override the host palette without losing per-element opacity.
-    public init(palette: ((Ink) -> SIMD4<Float>)? = nil) {
+    /// Set insetBorders to use ZeroKit's native rectangle border inside each outline.
+    public init(insetBorders: Bool = false, palette: ((Ink) -> SIMD4<Float>)? = nil) {
         self.palette = palette
+        self.insetBorders = insetBorders
     }
 
     private var condensedFaces: [Int: ZeroKitFontDescriptor] = [:]
@@ -91,6 +95,12 @@ public final class SiloSceneRenderer {
                 let bounds = rect(r)
                 ctx.addRect(bounds, fill: color, clipPt: clip, bypassStyleTransform: true)
             case let .outline(r, width):
+                // Native rectangle borders sit inside the frame, including their corners.
+                if insetBorders {
+                    ctx.addRect(rect(r), fill: .zero, border: color, borderWidthPt: Float(width * f),
+                                clipPt: clip, bypassStyleTransform: true)
+                    continue
+                }
                 let p = [CGPoint(x: r.minX, y: r.minY), CGPoint(x: r.maxX, y: r.minY),
                          CGPoint(x: r.maxX, y: r.maxY), CGPoint(x: r.minX, y: r.maxY)]
                 ctx.addPolyline(p.map(point), widthPt: Float(width * f), color: color, closed: true,
@@ -119,7 +129,7 @@ public final class SiloSceneRenderer {
                 guard !target.isEmpty, !textClip.isEmpty else { continue }
                 if let drawText {
                     drawText(Label(value: value, frame: target, size: naturalSize, alignment: alignment,
-                                   typography: faceStyle, color: color, clip: textClip))
+                                   typography: faceStyle, ink: element.ink, color: color, clip: textClip))
                     continue
                 }
                 let font: ZeroKitFontDescriptor = faceStyle == .terminal
