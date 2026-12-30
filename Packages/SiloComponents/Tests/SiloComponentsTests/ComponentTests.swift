@@ -144,6 +144,25 @@ import Testing
     #expect(segments.suffix(20).filter { $0.ink == .phosphor }.count == 11)
 }
 
+@Test func completedStepsRespectExactThresholdsAndTheirNeighbors() {
+    let scale = SiloLevelScale(steps: 100)
+    let track = CGRect(x: 0, y: 0, width: 1_000, height: 12)
+    func completed(_ fraction: Double) -> Int {
+        let layout = SiloLayout(size: track.size) {
+            scale.bar(level: fraction, in: track, rounding: .down)
+        }
+        return layout.scene.elements.filter { $0.ink == .phosphor }.count
+    }
+
+    #expect(completed(29.0 / 100) == 29)
+    for i in 0...100 {
+        let fraction = Double(i) / 100
+        #expect(completed(fraction) == i)
+        #expect(completed(fraction.nextDown) == max(0, i - 1))
+        #expect(completed(fraction.nextUp) == i)
+    }
+}
+
 @Test func statusReservesActivityAndKeepsActionInPlace() throws {
     let frame = CGRect(x: 300, y: 0, width: 100, height: 30)
     for active in [false, true] {

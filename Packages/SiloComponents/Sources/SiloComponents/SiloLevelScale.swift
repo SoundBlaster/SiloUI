@@ -37,7 +37,17 @@ public struct SiloLevelScale: Sendable {
             let pitch = track.width / CGFloat(scale.steps)
             let width = pitch - min(scale.gap, pitch / 2)
             let fraction = level.isFinite ? min(1, max(0, level)) : 0
-            let lit = Int((fraction * Double(scale.steps)).rounded(rounding))
+            let steps = Double(scale.steps)
+            var lit = Int((fraction * steps).rounded(rounding))
+            // Multiplication can put an exact fraction just below its step (29/100),
+            // or promote the previous representable value onto the threshold.
+            if rounding == .down || rounding == .towardZero {
+                if lit < scale.steps, fraction >= Double(lit + 1) / steps {
+                    lit += 1
+                } else if lit > 0, fraction < Double(lit) / steps {
+                    lit -= 1
+                }
+            }
             for i in 0..<scale.steps {
                 let rect = CGRect(x: track.minX + CGFloat(i) * pitch, y: track.minY, width: width, height: track.height)
                 layout.draw(.fill(rect), ink: i < lit ? on : off)
