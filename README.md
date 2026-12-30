@@ -33,6 +33,39 @@ for target in layout.targets where target.role == .button {
 
 Результат входит в общую сцену окна. Фон, эффекты, фокус и действия остаются у контроллера страницы.
 
+### Списки с переменной высотой
+
+Для длинных документов в существующем ZeroKit canvas используйте
+`SiloVirtualList` из `SiloZeroKit`. Список хранит индекс высот `VirtualListLayout`.
+Состояние жестов и инерции остаётся в `ScrollAxisState` приложения. Вызовите
+`rebuild(heights:)` при смене данных или ширины колонки. В `prepare` передайте
+высоту видимой области и функцию измерения. Для строки с готовой разметкой
+верните `nil`. Если уточнение высот откроет новые строки, список измерит их
+в том же кадре. На каждую строку приходится максимум один вызов за проход.
+`overscan` задаёт дополнительную область в точках по обе стороны окна.
+
+```swift
+var list = SiloVirtualList()
+var axis = ScrollAxisState()
+list.rebuild(heights: Array(repeating: 64, count: 10_000))
+let range = list.prepare(axis: &axis, viewport: 480, target: 8_000,
+                         measure: { index in index.isMultiple(of: 2) ? 60 : 78 })
+for index in range {
+    let y = list.layout.topY(for: index) - axis.offset
+    // Передайте y в локальную разметку видимой строки.
+}
+```
+
+По умолчанию `target` прокручивает список до ближайшей позиции с видимой целью.
+С `inset` хост после измерения целевой строки возвращает смещение внутри неё.
+При изменении ширины храните ID объекта и позицию в исходном тексте, находите
+новую строку и выравнивайте её по верхней границе. При достижении края
+списка итоговый offset ограничивается диапазоном оси.
+
+`SiloScrollBar` из `SiloComponents` рисует ползунок без целей ввода. Передайте
+ему длину трека, объём содержимого, высоту окна и смещение в точках. Для
+коротких списков он скрывается. `SiloScrollView` использует ту же геометрию.
+
 ### SiloDemo на Mac с Apple silicon
 
 Выберите в Xcode **My Mac (Designed for iPad)**, укажите свою команду в **Signing & Capabilities** и запустите **Product → Run**. В [этом режиме](https://developer.apple.com/documentation/apple-silicon/running-your-ios-apps-in-macos) macOS запускает подписанное iPad-приложение. Сохраняются SwiftUI, UIKit, Canvas и Metal через `ZeroKitIOS`. Сама цель `SiloDemo` использует iOS SDK.

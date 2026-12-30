@@ -151,9 +151,8 @@ public struct SiloScrollView: SiloComponent {
         guard contentHeight > frame.height else { return }
         layout.register(id, label: title, in: frame, role: .scroll)
         let track = CGRect(x: frame.maxX - 6, y: frame.minY, width: 5, height: frame.height)
-        let scale = frame.height / contentHeight
         layout.draw(.hatch(track, spacing: 4), ink: .phosphor, intensity: 0.58)
-        layout.draw(.fill(CGRect(x: track.minX + 1, y: track.minY + offset * scale,
-                                 width: 3, height: frame.height * scale)), ink: .phosphor)
+        SiloScrollBar(in: track.insetBy(dx: 1, dy: 0), content: contentHeight,
+                      viewport: frame.height, offset: offset, minimumLength: 0).render(in: &layout)
     }
 }

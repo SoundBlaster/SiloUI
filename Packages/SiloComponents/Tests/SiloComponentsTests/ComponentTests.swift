@@ -222,3 +222,20 @@ import Testing
     #expect(contour.primitive == .outline(CGRect(x: 97.5, y: 14, width: 16, height: 16), width: 1))
     #expect(pending.targets.isEmpty)
 }
+
+@Test func scrollThumbTracksBothEndsAndFitsShortViewports() {
+    let box = CGRect(x: 36, y: 10, width: 3, height: 100)
+    func thumb(_ offset: CGFloat, content: CGFloat = 500, minimum: CGFloat = 18) -> [Primitive] {
+        let layout = SiloLayout(size: CGSize(width: 40, height: 120)) {
+            SiloScrollBar(in: box, content: content, viewport: 100, offset: offset, minimumLength: minimum)
+        }
+        #expect(layout.targets.isEmpty)
+        return layout.scene.elements.map(\.primitive)
+    }
+    #expect(thumb(0, content: 100).isEmpty)
+    #expect(thumb(-10) == [.fill(CGRect(x: 36, y: 10, width: 3, height: 20))])
+    #expect(thumb(200) == [.fill(CGRect(x: 36, y: 50, width: 3, height: 20))])
+    #expect(thumb(500) == [.fill(CGRect(x: 36, y: 90, width: 3, height: 20))])
+    #expect(thumb(900, content: 1000) == [.fill(CGRect(x: 36, y: 92, width: 3, height: 18))])
+    #expect(thumb(5, minimum: 150) == [.fill(box)])
+}
